@@ -1,8 +1,13 @@
-# Magnetic-Fin-Gripper: Zwillings-Fin-Ray mit Magnet-Tastsinn
+# Fin-Ray-Greifer mit Tastsinn für Roboterarme
 
-![Greifer schließt um eine Weintraube, bis alle vier Lamellen Kontakt melden, danach greift W2c ein SMD 0603](bilder/greifer.gif)
+**Weiche 3D-gedruckte Finger, die fühlen, was sie greifen. Open Hardware.**
 
-Zwei Greiferfinger für den Seeed reBot DevArm B601-DM (passen auf dessen Greiferbacken, Lochbild der Seeed-Backe). Jeder Finger hat zwei weiche TPU-Lamellen. In jeder Lamelle sitzt ein kleiner Magnet, dahinter ein Magnetfeldsensor (Adafruit MLX90393). Drückt etwas gegen eine Lamelle, bewegt sich der Magnet, der Sensor merkt das, und der PC zeigt „Kontakt“ an.
+<table><tr>
+<td width="50%"><img src="bilder/greifer.gif" alt="Greifer schließt um eine Weintraube, bis alle vier Lamellen Kontakt melden, danach greift W2c ein SMD 0603"></td>
+<td width="50%"><img src="bilder/spot.gif" alt="Kurzes Demo: vier fühlende Lamellen, Teil beim Schließen erkannt, Fingernagel für 0603, Ablegen beim Stapeln gefühlt"></td>
+</tr></table>
+
+Zwei Greiferfinger mit Tastsinn für den Seeed reBot DevArm B601-DM (passen auf dessen Greiferbacken, Lochbild der Seeed-Backe). Jeder Finger hat zwei weiche TPU-Lamellen. In jeder Lamelle sitzt ein kleiner Magnet, dahinter ein Magnetfeldsensor (Adafruit MLX90393). Drückt etwas gegen eine Lamelle, bewegt sich der Magnet, der Sensor merkt das, und der PC zeigt „Kontakt“ an.
 
 ```
 PC ──USB── Pico (RP2040) ──I2C── Hub ──┬── L1  linker Finger, Lamelle 1
@@ -10,6 +15,14 @@ PC ──USB── Pico (RP2040) ──I2C── Hub ──┬── L1  linker 
                                        ├── R1  rechter Finger, Lamelle 1
                                        └── R2  rechter Finger, Lamelle 2
 ```
+
+## Was er kann
+
+- **Fühlt das Teil beim Schließen.** Jede der vier Lamellen (zwei pro Finger) meldet Kontakt einzeln. Der Roboter weiß also, dass er ein Teil hält, statt es aus der Greiferweite zu raten.
+- **Fühlt das Ablegen.** Setzt ein gegriffenes Teil auf einer Fläche oder einem Stapel auf, ändert sich das Feld in den Lamellen erneut. Ein Roboter kann so nach Gefühl ablegen und loslassen statt auf fester Höhe.
+- **Status auf einen Blick.** Im Roboteraufbau des Entwicklers steuern die vier Kontaktsignale eine Ampel: offen, erster Kontakt, Teil gehalten.
+- **Wechselbare Spitzen.** Variante W2c setzt einen PLA-Fingernagel auf dieselbe Lamelle, für winzige Teile (SMD 0603/0402).
+- **Andere Roboterarme.** Nur die Basis passt speziell zum reBot-Arm (Lochbild seiner Backen). Lamellen, Magnete, Sensoren und Software bleiben gleich. Für einen anderen Arm die Basis an dessen Backen anpassen und die Lamellenaufnahme wie in `zeichnungen/Massblatt_V1.8.1.pdf` beibehalten.
 
 Stand: Basis V1.8.1, Lamellen V1.6-N, Variante W2c als Probe. Pico mit MicroPython v1.29.0.
 

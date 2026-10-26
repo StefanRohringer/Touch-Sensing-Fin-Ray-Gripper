@@ -1,8 +1,13 @@
-# Magnetic-Fin-Gripper: twin Fin-Ray fingers with magnetic touch sensing
+# Touch-Sensing Fin-Ray Gripper for Robot Arms
 
-![Gripper closing on a grape until all four lamellae report contact, then the W2c fingernail picking an 0603 SMD part](bilder/greifer.gif)
+**Soft 3D-printed fingers that feel what they grip. Open hardware.**
 
-Gripper fingers for the Seeed reBot DevArm B601-DM. They mount on the stock gripper jaws (Seeed hole pattern). Each finger carries two soft TPU Fin-Ray lamellae. Every lamella holds a small magnet, and behind it sits a magnetometer (Adafruit MLX90393). When something presses on a lamella, the magnet moves, the sensor sees the field change, and the PC reports "contact".
+<table><tr>
+<td width="50%"><img src="bilder/greifer.gif" alt="Gripper closing on a grape until all four lamellae report contact, then the W2c fingernail picking an 0603 SMD part"></td>
+<td width="50%"><img src="bilder/spot.gif" alt="Short demo: four sensing lamellae, part detected while closing, fingernail tip for 0603 parts, placement felt when stacking"></td>
+</tr></table>
+
+Gripper fingers with a sense of touch, built for the Seeed reBot DevArm B601-DM. They mount on the stock gripper jaws (Seeed hole pattern). Each finger carries two soft TPU Fin-Ray lamellae. Every lamella holds a small magnet, and behind it sits a magnetometer (Adafruit MLX90393). When something presses on a lamella, the magnet moves, the sensor sees the field change, and the PC reports "contact".
 
 ```
 PC ──USB── Pico (RP2040) ──I2C── hub ──┬── L1  left finger, lamella 1
@@ -10,6 +15,14 @@ PC ──USB── Pico (RP2040) ──I2C── hub ──┬── L1  left fi
                                        ├── R1  right finger, lamella 1
                                        └── R2  right finger, lamella 2
 ```
+
+## What it can do
+
+- **Feels the part while closing.** Each of the four lamellae (two per finger) reports contact on its own, so the robot knows when a part is held instead of guessing from the gripper width.
+- **Feels the placement.** When a held part touches down on a surface or on a stack, the field in the lamellae changes again. A robot can use this to place and release by feel instead of at a fixed height.
+- **Status at a glance.** In the author's robot setup, the four contact signals drive a traffic-light status: open, first contact, part held.
+- **Swappable tips.** Variant W2c adds a PLA fingernail to the same lamella for tiny parts (0603/0402 SMD).
+- **Other robot arms.** Only the base is specific to the reBot arm (hole pattern of its jaws). Lamellae, magnets, sensors and software stay the same; adapt the base to another arm's jaws and keep the lamella seat as in `zeichnungen/Massblatt_V1.8.1.pdf`.
 
 The full guide is in German: **[README.de.md](README.de.md)** (wiring, soldering, magnets, software, testing, printing, assembly).
 
@@ -23,6 +36,7 @@ The full guide is in German: **[README.de.md](README.de.md)** (wiring, soldering
 | `zeichnungen/Massblatt_V1.8.1.pdf` | Dimensioned drawing of the base V1.8.1 (also as PNG). **Only V1.8.1 is valid:** with older bases the lamellae could get stuck after a firm grip |
 | `zeichnungen/Massblatt_Lamelle_V1.6N.pdf` | Dimensioned drawing of the Fin-Ray lamella V1.6-N (also as PNG) |
 | `zeichnungen/Massblatt_W2c_Fingernagel.pdf` | Drawing of the W2c fingernail and its fit on the lamellae (also as PNG) |
+| `bilder/greifer.gif`, `bilder/spot.gif` | Demo animations (grape + SMD part; short overview clip) |
 | `ansicht/greifer_3d.html` | Interactive 3D view (open in a browser, needs internet for three.js): demo button, live sensor readout per lamella, gripper width, gaps, Fin-Ray or W2c, grape or SMD part |
 | `ANSCHLUSSPLAN.html`, `anschlussplan.svg` | Wiring diagram |
 | `zeichnungen/Loetbruecken_A0_A1.png` | Where to solder the address jumpers A0/A1 |
