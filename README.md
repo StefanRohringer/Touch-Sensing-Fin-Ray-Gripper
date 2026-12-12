@@ -2,12 +2,14 @@
 
 **Soft 3D-printed fingers that feel what they grip. Open hardware.**
 
-<table><tr>
-<td width="50%"><img src="bilder/greifer.gif" alt="Gripper closing on a grape until all four lamellae report contact, then the W2c fingernail picking an 0603 SMD part"></td>
-<td width="50%"><img src="bilder/spot.gif" alt="Short demo: four sensing lamellae, part detected while closing, fingernail tip for 0603 parts, placement felt when stacking"></td>
-</tr></table>
+<p align="center">
+  <img src="bilder/spot.gif" width="100%" alt="Widescreen showcase of Symmetrically Tapered 1-Piece Fin-Ray V2.0-A: 2 solid TPU fingers with decoupled magnet domes and 4x 3D Hall sensors feeling form closure, hardness, lateral position, contact height, tilt torque, 1.8 mm flat parts, side collisions, and 0 mm touchdown stacking">
+</p>
+<p align="center">
+  <sub>Full-HD 1080p video: <a href="bilder/spot_v2a.mp4"><code>bilder/spot_v2a.mp4</code></a> · Build &amp; Tactile Guide (EN): <a href="druck/GUIDE_V2.0A.md"><code>druck/GUIDE_V2.0A.md</code></a> · Anleitung (DE): <a href="druck/ANLEITUNG_V2.0A.md"><code>druck/ANLEITUNG_V2.0A.md</code></a></sub>
+</p>
 
-Gripper fingers with a sense of touch, built for the Seeed reBot DevArm B601-DM. They mount on the stock gripper jaws (Seeed hole pattern). Each finger carries two soft TPU Fin-Ray lamellae. Every lamella holds a small magnet, and behind it sits a magnetometer (Adafruit MLX90393). When something presses on a lamella, the magnet moves, the sensor sees the field change, and the PC reports "contact".
+Gripper fingers with a 3D magnetic sense of touch, built for the Seeed reBot DevArm B601-DM (mounting directly on the stock Seeed jaw hole pattern). With the **V2.0-A Symmetrically Tapered 1-Piece Fin-Ray upgrade (`28.04 → 15.00 mm`)**, the gripper uses **only 2 heavy-duty, solid 1-piece soft TPU fingers** while keeping **all 4 3-axis magnetometers** (Adafruit MLX90393) on the unchanged **`Basis_V1.8.1_PLA`**. Resting 100% flat on one `4.27°` continuous side plane (`Z = 0`, continuous tear-proof XY perimeters), each finger features `10×` progressively graded `20.5°` Fin-Ray ribs (`1.62 → 1.24 mm`), `6×` fine fingertip micro-grippen, and a **free-standing, strain-decoupled magnet dome (`1.70 mm` decoupling channel)** on an anti-snag `1.90 mm` parallel-leaf-spring suspension (`L1`/`L2` left, `R1`/`R2` right). (The classic split twin lamellae `V1.6-N` and `W2c` fingernail variant remain included.)
 
 ```
 PC ──USB── Pico (RP2040) ──I2C── hub ──┬── L1  left finger, lamella 1
@@ -18,11 +20,13 @@ PC ──USB── Pico (RP2040) ──I2C── hub ──┬── L1  left fi
 
 ## What it can do
 
-- **Feels the part while closing.** Each of the four lamellae (two per finger) reports contact on its own, so the robot knows when a part is held instead of guessing from the gripper width.
-- **Feels the placement.** When a held part touches down on a surface or on a stack, the field in the lamellae changes again. A robot can use this to place and release by feel instead of at a fixed height.
-- **Status at a glance.** In the author's robot setup, the four contact signals drive a traffic-light status: open, first contact, part held.
-- **Swappable tips.** Variant W2c adds a PLA fingernail to the same lamella for tiny parts (0603/0402 SMD).
-- **Other robot arms.** Only the base is specific to the reBot arm (hole pattern of its jaws). Lamellae, magnets, sensors and software stay the same; adapt the base to another arm's jaws and keep the lamella seat as in `zeichnungen/Massblatt_V1.8.1.pdf`.
+- **Feels form closure & material hardness.** All four channels (`L1, L2, R1, R2`) report 3-axis magnetic deflection independently — confirming real part capture instead of guessing from jaw width, and estimating part stiffness (`µT/mm` while closing) plus slip during lifting.
+- **Locates off-center parts & contact height without a center gap (V2.0-A Yaw Torsion & Decoupled Magnet Dome).** Thin pins, wires, or edges never slip into a slit: off-center loads elastically yaw the TPU parallel-spring suspension between front (`L1/R1`) and rear (`L2/R2`) magnets, while the decoupled magnet dome cleanly resolves **contact height** (`ΔBy/ΔBx` tip vs. base pitch).
+- **Senses part skew & external lever torques.** Differential cross-patterns (`L1 > L2` while `R2 > R1`) reveal tilted grasps or external torques acting on held tools during assembly.
+- **Probes table surfaces & scoops flat parts (`≥ 1.5–1.8 mm`).** The `15.0 mm` tapered solid wedge tip with **`6×` fine micro-grippen** and crisp scooping lip acts as a tactile Z-probe on contact and picks small parts, thin PCBs, or glossy/black/transparent objects where depth cameras fail.
+- **3D outer side-collision guard (`~seite`).** Full 3-axis Hall vectors separate inward gripping pressure from lateral collisions when entering narrow bins or grazing neighboring objects.
+- **Zero-drop placement & stacking (`0.0 mm` touchdown).** Upward reaction shear when a held part touches a table or fragile stack rotates the 3D magnetic vector immediately — enabling gentle, feel-triggered release with 0 mm drop height.
+- **Swappable tips & adaptable base.** Variant **V2.0-A** (symmetrically tapered 1-piece finger, [`druck/GUIDE_V2.0A.md`](druck/GUIDE_V2.0A.md)), classic **V1.6-N** twin lamellae, and **W2c** PLA fingernails for `0603/0402` SMD parts all plug into the same **`Basis_V1.8.1_PLA`**. To adapt to other robot arms, only modify the base mounting flange (`zeichnungen/Massblatt_V1.8.1.pdf`).
 
 The full guide is in German: **[README.de.md](README.de.md)** (wiring, soldering, magnets, software, testing, printing, assembly).
 
@@ -31,12 +35,15 @@ The full guide is in German: **[README.de.md](README.de.md)** (wiring, soldering
 | Path | What |
 |---|---|
 | `druck/Basis_V1.8.1_PLA.stl` | Finger base V1.8.1, PLA, print 2× |
-| `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | Twin Fin-Ray lamellae V1.6-N, TPU 95A, 2 per plate, print 2× |
-| `druck/W2c_*.stl`, `druck/ANLEITUNG_W2c.md` | Variant W2c: the same lamella with a PLA fingernail for very small parts (0603/0402 SMD) |
+| `druck/Lamelle_V2.0A_2Finger_TPU.stl` | **New (V2.0-A):** Symmetrically tapered 1-piece Fin-Ray finger (`28.04 → 15.00 mm`, decoupled magnet dome, `6×` tip micro-grippen, anti-snag parallel springs), TPU 95A (`~18.3 g`), rests 100% flat on its `4.27°` side face (`Z = 0`), print 2× |
+| `druck/GUIDE_V2.0A.md`, `druck/ANLEITUNG_V2.0A.md` | Complete build, Bambu Studio slicer table & 8-mode tactile guide for V2.0-A (English & German) |
+| `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | Classic split twin Fin-Ray lamellae V1.6-N, TPU 95A, 2 per plate, print 2× |
+| `druck/W2c_*.stl`, `druck/ANLEITUNG_W2c.md` | Variant W2c: twin lamella with a PLA fingernail for very small parts (0603/0402 SMD) |
+| `zeichnungen/Massblatt_Lamelle_V2.0A.pdf` | Dimensioned DIN A3 engineering blueprint of the V2.0-A 1-piece Fin-Ray finger (also as PNG) |
 | `zeichnungen/Massblatt_V1.8.1.pdf` | Dimensioned drawing of the base V1.8.1 (also as PNG). **Only V1.8.1 is valid:** with older bases the lamellae could get stuck after a firm grip |
 | `zeichnungen/Massblatt_Lamelle_V1.6N.pdf` | Dimensioned drawing of the Fin-Ray lamella V1.6-N (also as PNG) |
 | `zeichnungen/Massblatt_W2c_Fingernagel.pdf` | Drawing of the W2c fingernail and its fit on the lamellae (also as PNG) |
-| `bilder/greifer.gif`, `bilder/spot.gif` | Demo animations (grape + SMD part; short overview clip) |
+| `bilder/spot.gif`, `bilder/spot_v2a.mp4`, `bilder/greifer.gif` | Widescreen 6-act V2.0-A showcase (GIF & Full-HD 1080p MP4) + grape/SMD demo animation |
 | `ansicht/greifer_3d.html` | Interactive 3D view (open in a browser, needs internet for three.js): demo button, live sensor readout per lamella, gripper width, gaps, Fin-Ray or W2c, grape or SMD part |
 | `ANSCHLUSSPLAN.html`, `anschlussplan.svg` | Wiring diagram |
 | `zeichnungen/Loetbruecken_A0_A1.png` | Where to solder the address jumpers A0/A1 |

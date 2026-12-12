@@ -2,12 +2,14 @@
 
 **Weiche 3D-gedruckte Finger, die fühlen, was sie greifen. Open Hardware.**
 
-<table><tr>
-<td width="50%"><img src="bilder/greifer.gif" alt="Greifer schließt um eine Weintraube, bis alle vier Lamellen Kontakt melden, danach greift W2c ein SMD 0603"></td>
-<td width="50%"><img src="bilder/spot.gif" alt="Kurzes Demo: vier fühlende Lamellen, Teil beim Schließen erkannt, Fingernagel für 0603, Ablegen beim Stapeln gefühlt"></td>
-</tr></table>
+<p align="center">
+  <img src="bilder/spot.gif" width="100%" alt="Widescreen-Showreel Torsions-Fin-Ray V2.0-A: 2 spaltfreie Finger mit 4x 3D-Hall-Sensoren fühlen Formschluss, Härte, Querposition, Kippmoment, 1,8-mm-Flachteile, Seitenkollisionen und 0-mm-Touchdown beim Stapeln">
+</p>
+<p align="center">
+  <sub>Full-HD-1080p-Video: <a href="bilder/spot_v2a.mp4"><code>bilder/spot_v2a.mp4</code></a> · Trauben- &amp; SMD-0603-Clip: <a href="bilder/greifer.gif"><code>bilder/greifer.gif</code></a> · Detailanleitung V2.0-A: <a href="druck/ANLEITUNG_V2.0A.md"><code>druck/ANLEITUNG_V2.0A.md</code></a></sub>
+</p>
 
-Zwei Greiferfinger mit Tastsinn für den Seeed reBot DevArm B601-DM (passen auf dessen Greiferbacken, Lochbild der Seeed-Backe). Jeder Finger hat zwei weiche TPU-Lamellen. In jeder Lamelle sitzt ein kleiner Magnet, dahinter ein Magnetfeldsensor (Adafruit MLX90393). Drückt etwas gegen eine Lamelle, bewegt sich der Magnet, der Sensor merkt das, und der PC zeigt „Kontakt“ an.
+Zwei Greiferfinger mit 3D-magnetischem Tastsinn für den Seeed reBot DevArm B601-DM (passen direkt auf das Lochbild der Seeed-Backen). Mit dem **symmetrisch verjüngten 1-Stück-Fin-Ray V2.0-A (`28,04 → 15,00 mm`)** kommt der Greifer mit **nur 2 durchgehenden, extrem robusten TPU-Fingern („ein Stück“)** aus und nutzt trotzdem **alle 4 3-Achsen-Magnetfeldsensoren** (Adafruit MLX90393) auf der unveränderten **`Basis_V1.8.1_PLA`**: Jeder Finger liegt mit einer seiner `4,27°`-Seitenflächen vollflächig plan auf `Z = 0` (durchlaufende XY-Wandlinien), besitzt `10×` progressiv abgestufte `20,5°`-Fin-Ray-Rippen (`1,62 → 1,24 mm`), `6×` feine Spitzen-Grippen an der Keilspitze sowie einen **freistehenden, biege-entkoppelten Magnet-Dom (`1,70 mm` Entkopplungskanal)** auf einer Anti-Hängen-Parallelblattfederung (`1,90 mm` Hub; `L1`/`L2` links, `R1`/`R2` rechts). Die klassischen geteilten Zwillingslamellen `V1.6-N` sowie `W2c` (PLA-Fingernagel) bleiben weiterhin enthalten.
 
 ```
 PC ──USB── Pico (RP2040) ──I2C── Hub ──┬── L1  linker Finger, Lamelle 1
@@ -18,13 +20,15 @@ PC ──USB── Pico (RP2040) ──I2C── Hub ──┬── L1  linker 
 
 ## Was er kann
 
-- **Fühlt das Teil beim Schließen.** Jede der vier Lamellen (zwei pro Finger) meldet Kontakt einzeln. Der Roboter weiß also, dass er ein Teil hält, statt es aus der Greiferweite zu raten.
-- **Fühlt das Ablegen.** Setzt ein gegriffenes Teil auf einer Fläche oder einem Stapel auf, ändert sich das Feld in den Lamellen erneut. Ein Roboter kann so nach Gefühl ablegen und loslassen statt auf fester Höhe.
-- **Status auf einen Blick.** Im Roboteraufbau des Entwicklers steuern die vier Kontaktsignale eine Ampel: offen, erster Kontakt, Teil gehalten.
-- **Wechselbare Spitzen.** Variante W2c setzt einen PLA-Fingernagel auf dieselbe Lamelle, für winzige Teile (SMD 0603/0402).
-- **Andere Roboterarme.** Nur die Basis passt speziell zum reBot-Arm (Lochbild seiner Backen). Lamellen, Magnete, Sensoren und Software bleiben gleich. Für einen anderen Arm die Basis an dessen Backen anpassen und die Lamellenaufnahme wie in `zeichnungen/Massblatt_V1.8.1.pdf` beibehalten.
+- **Fühlt Formschluss, Griffgüte & Materialhärte.** Alle vier Kanäle (`L1, L2, R1, R2`) messen die 3D-Magnetfeldänderung unabhängig – der Roboter erkennt sicheren Halt statt bloßer Greiferweite, schätzt die Nachgiebigkeit (`µT/mm` beim Schließen: *hart / mittel / weich*) und überwacht Rutschen beim Anheben.
+- **Spürt Querposition & Kontakthöhe ohne Mittelspalt (V2.0-A Gier-Torsion & entkoppelter Magnet-Dom).** Dünne Stifte, Kabel oder Kanten rutschen in keinen Spalt mehr: Außermittige Lasten tordieren die TPU-Parallelfederung elastisch zwischen vorderem (`L1/R1`) und hinterem (`L2/R2`) Magneten, während der freistehende Magnet-Dom über `ΔBy/ΔBx` unverfälscht die **Kontakthöhe** (Spitze vs. Basis) misst.
+- **Erkennt Schräglage & äußere Kippmomente.** Gegensinnige Ausschläge links und rechts (`L1 > L2` bei gleichzeitig `R2 > R1`, Kreuzmuster) zeigen verkippt gegriffene Bauteile oder Hebelkräfte an langen Werkzeugen.
+- **Ertastet Tischoberflächen & greift Flachteile (`ab 1,5–1,8 mm`).** Die auf `15,0 mm` verjüngte Vollmaterial-Keilspitze mit **`6×` feinen Spitzen-Grippen** und scharfer Schaufel-Lippe dient beim Absenken als taktiler Höhentaster (`Z = 0`) und greift Kleinteile, flache Platinen sowie schwarze, glänzende oder transparente Objekte, bei denen Tiefenkameras blind sind.
+- **3D-Seitenkollisions-Schutz (`~seite`).** Über den 3D-Feldvektor unterscheidet der Finger regulären Greifdruck innen von seitlichem Anstoßen der Fingeraußenwand (z. B. an Karton- oder Behälterwänden).
+- **Fühlt das Ablegen mit 0 mm Fallhöhe (Touchdown).** Setzt ein gegriffenes Teil auf dem Tisch oder einem Stapel auf, dreht die Bodenkraft den 3D-Vektor sofort – für stoßfreies Ablegen und Loslassen nach Gefühl.
+- **Plug & Play & übertragbar auf andere Arme.** **V2.0-A** (symmetrisch verjüngter 1-Stück-Finger, siehe [`druck/ANLEITUNG_V2.0A.md`](druck/ANLEITUNG_V2.0A.md)), **V1.6-N** (Zwillingslamellen) und **W2c** (PLA-Fingernagel für SMD `0603/0402`) passen alle ohne Umbau in dieselbe **`Basis_V1.8.1_PLA`** (`zeichnungen/Massblatt_V1.8.1.pdf`).
 
-Stand: Basis V1.8.1, Lamellen V1.6-N, Variante W2c als Probe. Pico mit MicroPython v1.29.0.
+Stand: Basis V1.8.1, 1-Stück-Fin-Ray V2.0-A (symmetrisch verjüngt, freistehender Magnet-Dom, 2 Finger / 4 Sensoren), Zwillingslamellen V1.6-N, Variante W2c. Pico mit MicroPython v1.29.0.
 
 **Entwickler:** Stefan Rohringer
 
@@ -73,11 +77,15 @@ Beim allerersten Start legen die Skripte eine eigene Python-Umgebung an. Das dau
 | `README.de.md` | diese Anleitung |
 | **druck/** | |
 | `druck/Basis_V1.8.1_PLA.stl` | Basis V1.8.1, liegt schon richtig (Platte unten), 2 × drucken |
-| `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | Zwillings-Fin-Ray-Lamellen V1.6-N, zwei Stück (eine linke, eine rechte), Innenseite unten |
-| `druck/W2c_Lamelle_TPU_2Stueck.stl`, `druck/W2c_Nagel_PLA_2Stueck.stl` | Variante W2c: dieselbe Lamelle mit Zapfen und PLA-Fingernagel für sehr kleine Teile |
+| `druck/Lamelle_V2.0A_2Finger_TPU.stl` | **Neu (V2.0-A):** Symmetrisch verjüngter 1-Stück-Fin-Ray-Finger (`28,04 → 15,00 mm`, freistehender Magnet-Dom, `6×` Spitzen-Grippen, Anti-Hängen-Parallelfedern), liegt auf seiner `4,27°`-Seitenfläche vollflächig plan auf `Z = 0`, 2 × drucken |
+| `druck/ANLEITUNG_V2.0A.md`, `druck/GUIDE_V2.0A.md` | Ausführliche Anleitung, Bambu-Studio-Slicertabelle & 8-Modi-Tastsinn für V2.0-A (Deutsch & Englisch) |
+| `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | Klassische geteilte Zwillings-Fin-Ray-Lamellen V1.6-N, zwei Stück (eine linke, eine rechte), Innenseite unten |
+| `druck/W2c_Lamelle_TPU_2Stueck.stl`, `druck/W2c_Nagel_PLA_2Stueck.stl` | Variante W2c: Zwillingslamelle mit Zapfen und PLA-Fingernagel für sehr kleine Teile |
 | `druck/ANLEITUNG_W2c.md` | Druck, Zusammenbau und Test der Variante W2c |
+| `bilder/spot.gif`, `bilder/spot_v2a.mp4`, `bilder/greifer.gif` | 6-Szenen-Widescreen-Showreel zu V2.0-A (GIF & Full-HD-1080p-MP4) sowie Trauben-/SMD-Clip |
 | `ansicht/greifer_3d.html` | 3D-Ansicht: im Browser öffnen (braucht Internet für die 3D-Bibliothek). Vorführung, Sensoranzeige je Lamelle, Greiferweite, Spalt, Fin-Ray oder W2c, Traube oder SMD-Teil |
 | **zeichnungen/** | |
+| `zeichnungen/Massblatt_Lamelle_V2.0A.pdf` | Maßblatt Symmetrisch verjüngter 1-Stück-Fin-Ray-Finger V2.0-A (DIN A3, Schnitte, Spitzen-Detail X & Tastsinn-Matrix; auch als PNG) |
 | `zeichnungen/Massblatt_V1.8.1.pdf` | Maßblatt Basis V1.8.1: Schnitte, Lochbild, geänderte Maße (auch als PNG). **Nur V1.8.1 ist gültig:** Bei älteren Basen blieben Lamellen nach festem Griff hängen |
 | `zeichnungen/Massblatt_Lamelle_V1.6N.pdf` | Maßblatt Fin-Ray-Lamelle V1.6-N: Profil, Federn, Magnettasche (auch als PNG) |
 | `zeichnungen/Massblatt_W2c_Fingernagel.pdf` | Maßblatt W2c: Nagel, Zapfen, Sitz auf den Lamellen (auch als PNG) |
@@ -434,7 +442,8 @@ Einordnung: Das ist ein Tischtest, noch ohne Arm.
 | Datei | Wie oft | Material | Einstellung in Bambu Studio |
 |---|---|---|---|
 | `druck/Basis_V1.8.1_PLA.stl` | 2 × | PLA+ weiß | Profil „0.20mm Standard @BBL P2S“, 4 Wandlinien, 100 % Füllung, keine Stützen |
-| `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | 2 × (gibt 4 Lamellen) | TPU 95A schwarz, externe Spule, vorher trocknen | Profil „0.20mm Standard @BBL P2S“, Filament „Generic TPU“, 4 Wandlinien, 100 % Füllung, keine Stützen |
+| `druck/Lamelle_V2.0A_2Finger_TPU.stl` *(empfohlen: 1 Stück, symmetrisch verjüngt)* | 2 × (`~18,3 g` je Finger) | TPU 95A schwarz, externe Spule, vorher trocknen | Liegt bereits auf der `4,27°`-Seitenfläche vollflächig plan auf `Z = 0` (nicht aufstellen!): Profil „0.20mm Standard @BBL P2S“, Filament „Generic TPU“, Arachne, 4 Wandlinien, 100 % Füllung, kein Brim, alle Rippen & Federn ohne Stützen (Details: [`druck/ANLEITUNG_V2.0A.md`](druck/ANLEITUNG_V2.0A.md)) |
+| `druck/Lamellen_V1.6N_TPU_2Stueck.stl` *(klassisch: 4 Einzellamellen)* | 2 × (gibt 4 Lamellen) | TPU 95A schwarz, externe Spule, vorher trocknen | Profil „0.20mm Standard @BBL P2S“, Filament „Generic TPU“, 4 Wandlinien, 100 % Füllung, keine Stützen |
 
 Variante W2c (Fingernagel für sehr kleine Teile): Druck und Zusammenbau in `druck/ANLEITUNG_W2c.md`.
 
