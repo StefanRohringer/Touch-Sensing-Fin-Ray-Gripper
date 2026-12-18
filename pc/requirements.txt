@@ -1,3 +1,6 @@
+# Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 pyserial==3.5
 mpremote
 matplotlib

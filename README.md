@@ -69,7 +69,10 @@ Stefan Rohringer
 
 Copyright © 2026 Stefan Rohringer
 
-- Hardware (STL files, drawings, build instructions): **CERN-OHL-S-2.0**, see [`LICENSE-HARDWARE`](LICENSE-HARDWARE).
-- Software (`pc/`, `pico/`): **GPL-3.0**, see [`LICENSE`](LICENSE).
+- Hardware (`druck/`, `zeichnungen/`, `ansicht/` excluding `ansicht/vendor/`, `ANSCHLUSSPLAN*.html`, `anschlussplan.svg`, guides): **CERN-OHL-S-2.0**, see [`LICENSE-HARDWARE`](LICENSE-HARDWARE). *(Currently published as ready-to-print STL meshes, PDF/PNG drawings, and guides — no parametric CAD source files included yet.)*
+- Software (`pc/`, `pico/`, `tests/`, `.github/workflows/ci.yml`): **GPL-3.0-or-later**, see [`LICENSE`](LICENSE).
+- Third-party software (`ansicht/vendor/`: `three.js` r128 — `three.min.js`, `STLLoader.js`, `OrbitControls.js`): **MIT License**, Copyright © 2010–2021 three.js authors, see [`ansicht/vendor/LICENSE-three.txt`](ansicht/vendor/LICENSE-three.txt).
 
-Each source file carries a short copyright and SPDX license header. Both licenses are strongly reciprocal: if you distribute a modified version, you must publish its source under the same license.
+See [`NOTICE`](NOTICE) for the full overview. Each source file carries a short copyright and SPDX license header. Both project licenses are strongly reciprocal: if you distribute a modified version, you must publish its source under the same license.
+
+**Attribution:** If you build upon or adapt this project, please keep the copyright/license notices and credit **Stefan Rohringer** with a link to [github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper](https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper).

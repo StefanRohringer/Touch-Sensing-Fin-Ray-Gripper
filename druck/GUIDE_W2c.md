@@ -50,3 +50,5 @@ To switch back to standard Fin-Ray lamellae: push out the pin, remove the nail, 
 3. **Closed tip gap:** Close the gripper fully and measure the tip gap with a feeler gauge. Target: **`0.3 mm`** — tips must not touch.
 4. **Grasping:** Test picking, lifting, and releasing a `0603` and `0402` component. Note whether it gripped, slipped, or stuck on release.
 5. **Side stiffness:** Gently nudge the nail sideways to verify acceptable tip deflection.
+
+<!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

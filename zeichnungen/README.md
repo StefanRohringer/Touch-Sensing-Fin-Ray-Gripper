@@ -13,3 +13,5 @@
 | `Loetbruecken_A0_A1.png` | Lötbrücken A0/A1 – address solder jumpers |
 
 Die Spalte „V1.7“ / „V1.8“ im Maßblatt V1.8.1 dient nur zum Vergleich. – The V1.7 / V1.8 columns in the V1.8.1 drawing are for comparison only.
+
+<!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

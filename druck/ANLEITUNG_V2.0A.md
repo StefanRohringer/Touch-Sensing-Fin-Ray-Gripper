@@ -71,3 +71,5 @@ Durch das Zusammenspiel aus **elastischer Parallelfeder-Torsion**, **freistehend
 1. **Magnete gleich herum einkleben:** Je einen **`Ø 4 × 2 mm` N35-Neodym-Magneten** mit einem Tropfen Sekundenkleber bündig in die beiden seitlichen Taschen (`Ø 4,24 × 2,12 mm`) des Magnet-Doms kleben – **alle vier Magnete am Greifer gleich herum, markierte flache Seite nach außen** (`README.de.md`, Abschnitt 5.2 → sofort kompatibel zu `pico/kontakt.py`).
 2. **Einsetzen & Verschrauben in `Basis_V1.8.1_PLA`:** Den Finger von oben mit seinem symmetrischen Fußschlitz über die beiden `2,0 mm` PLA-Mittelstege schieben und mit den **2 originalen Querschrauben** durch die `Ø 2,70 mm` Bohrungen sichern.
 3. **Handtest & Nullpunkt:** Einmal gegen die Greiffläche bis zum `1,90 mm`-Anschlag drücken (schnellt frei auf `0` zurück) und im Monitor (`pc/monitor.sh`) neu nullen (`n`).
+
+<!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

@@ -71,3 +71,5 @@ Combining **elastic parallel-spring yaw torsion**, the **decoupled magnet dome**
 1. **Glue Magnets All the Same Way Round:** Glue one **`Ø 4 × 2 mm` N35 neodymium magnet** flush into each lateral pocket (`Ø 4.24 × 2.12 mm`) of the magnet dome with a drop of CA glue — **all four magnets oriented the same way round, marked flat face pointing outward** (`README.md`, Section 5.2 → matches `pico/kontakt.py` out of the box).
 2. **Insert & Bolt into `Basis_V1.8.1_PLA`:** Slide the symmetric foot slot down over the two `2.0 mm` PLA center tabs in `Basis_V1.8.1_PLA` and secure with the **2 stock transverse screws** through the `Ø 2.70 mm` holes.
 3. **Check Travel & Zero Baseline:** Press the gripping flank back to its `1.90 mm` stop by hand to verify crisp return, then re-zero (`n`) in `pc/monitor.sh` — done!
+
+<!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

@@ -1,7 +1,24 @@
 Touch-Sensing-Fin-Ray-Gripper
 Copyright © 2026 Stefan Rohringer
+Source Location: https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper
 
-Hardware (druck/, zeichnungen/, ansicht/, ANSCHLUSSPLAN.html, anschlussplan.svg, build instructions):
+Hardware (druck/, zeichnungen/, ansicht/ excluding ansicht/vendor/,
+ANSCHLUSSPLAN.html, ANSCHLUSSPLAN.de.html, anschlussplan.svg,
+README.md, README.de.md, GUIDE.md, and build instructions):
   licensed under CERN-OHL-S-2.0, see LICENSE-HARDWARE.
-Software (pc/, pico/):
-  licensed under GPL-3.0, see LICENSE.
+  Note: Hardware is currently published as ready-to-print STL meshes,
+  drawings (PDF/PNG), wiring diagrams, and build guides (no parametric
+  CAD source files are included in this repository yet).
+
+Software (pc/, pico/, tests/, .github/workflows/ci.yml):
+  licensed under GPL-3.0-or-later, see LICENSE.
+
+Third-party software (ansicht/vendor/: three.js r128 — three.min.js,
+STLLoader.js, OrbitControls.js):
+  Copyright © 2010-2021 three.js authors.
+  licensed under the MIT License, see ansicht/vendor/LICENSE-three.txt.
+
+Attribution:
+  When reusing or distributing modified versions, please keep the
+  copyright and license notices above and credit Stefan Rohringer with
+  a link to https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper.

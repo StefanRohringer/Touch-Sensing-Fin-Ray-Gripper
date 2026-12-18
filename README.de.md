@@ -34,7 +34,7 @@ Stand: Basis V1.8.1, 1-Stück-Fin-Ray V2.0-A (symmetrisch verjüngt, freistehend
 
 **Entwickler:** Stefan Rohringer
 
-**Lizenz:** Copyright © 2026 Stefan Rohringer. Hardware (STL, Zeichnungen, Anleitungen) unter CERN-OHL-S-2.0 (`LICENSE-HARDWARE`), Software (`pc/`, `pico/`) unter GPL-3.0 (`LICENSE`). Wer etwas davon verändert und weitergibt, muss seine Fassung unter derselben Lizenz offenlegen.
+**Lizenz:** Copyright © 2026 Stefan Rohringer (Übersicht: [`NOTICE`](NOTICE)). Hardware (`druck/`, `zeichnungen/`, `ansicht/` ohne `ansicht/vendor/`, `ANSCHLUSSPLAN*.html`, `anschlussplan.svg`, Anleitungen) unter **CERN-OHL-S-2.0** ([`LICENSE-HARDWARE`](LICENSE-HARDWARE); derzeit druckfertige STLs, Zeichnungen und Anleitungen, noch ohne parametrische CAD-Quelldateien), Software (`pc/`, `pico/`, `tests/`, `.github/workflows/ci.yml`) unter **GPL-3.0-or-later** ([`LICENSE`](LICENSE)). Drittanbieter-Bibliothek `three.js` r128 in `ansicht/vendor/`: **MIT-Lizenz** ([`ansicht/vendor/LICENSE-three.txt`](ansicht/vendor/LICENSE-three.txt)). Wer etwas davon verändert und weitergibt, muss seine Fassung unter derselben Lizenz offenlegen. **Namensnennung:** Wenn du das Projekt weiterentwickelst oder nutzt, behalte bitte die Copyright-/Lizenzhinweise bei und erwähne **Stefan Rohringer** samt Link zu [github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper](https://github.com/StefanRohringer/Touch-Sensing-Fin-Ray-Gripper).
 
 ## Inhalt
 

@@ -397,3 +397,5 @@ Measured weights (classic V1.6-N): base `19.5 g` each (`39 g` pair); lamella `8.
 5. Bridge address jumpers first (Section 4.1). Plug the cable into the **top** PCB connector, then slide the PCB into the slot from above with **components and chip facing outward** (smooth back against the wall). Either short edge down works; push gently until seated.
 
 Bench check: press the gripping face with your thumb — it should deflect smoothly by `~2 mm` and hit a firm mechanical stop.
+
+<!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

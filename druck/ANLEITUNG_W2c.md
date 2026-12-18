@@ -49,3 +49,5 @@ Zurück auf die normalen Fin-Ray-Lamellen: Stift raus, Nagel ab, Lamellen tausch
 3. **Spalt ganz zu:** Greifer ganz zu. Mit der Fühlerlehre an den Spitzen messen. Soll: **0,3 mm**, die Spitzen dürfen sich nicht berühren.
 4. **Greifen:** ein 0603 und ein 0402 von Hand greifen lassen, anheben, ablegen. Notieren: gegriffen? gerutscht? beim Öffnen hängen geblieben?
 5. **Wackeln:** den Nagel mit dem Finger seitlich anstupsen. Wie weit gibt die Spitze nach (ungefähr)?
+
+<!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->
