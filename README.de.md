@@ -83,7 +83,7 @@ Beim allerersten Start legen die Skripte eine eigene Python-Umgebung an. Das dau
 | `druck/W2c_Lamelle_TPU_2Stueck.stl`, `druck/W2c_Nagel_PLA_2Stueck.stl` | Variante W2c: Zwillingslamelle mit Zapfen und PLA-Fingernagel für sehr kleine Teile |
 | `druck/ANLEITUNG_W2c.md` | Druck, Zusammenbau und Test der Variante W2c |
 | `bilder/spot.gif`, `bilder/spot_v2a.mp4`, `bilder/greifer.gif` | 6-Szenen-Widescreen-Showreel zu V2.0-A (GIF & Full-HD-1080p-MP4) sowie Trauben-/SMD-Clip |
-| `ansicht/greifer_3d.html` | 3D-Ansicht: im Browser öffnen (braucht Internet für die 3D-Bibliothek). Vorführung, Sensoranzeige je Lamelle, Greiferweite, Spalt, Fin-Ray oder W2c, Traube oder SMD-Teil |
+| `ansicht/greifer_3d.html` | 3D-Ansicht: im Browser öffnen (funktioniert offline (three.js in `ansicht/vendor/`) für die 3D-Bibliothek). Vorführung, Sensoranzeige je Lamelle, Greiferweite, Spalt, Fin-Ray oder W2c, Traube oder SMD-Teil |
 | **zeichnungen/** | |
 | `zeichnungen/Massblatt_Lamelle_V2.0A.pdf` | Maßblatt Symmetrisch verjüngter 1-Stück-Fin-Ray-Finger V2.0-A (DIN A3, Schnitte, Spitzen-Detail X & Tastsinn-Matrix; auch als PNG) |
 | `zeichnungen/Massblatt_V1.8.1.pdf` | Maßblatt Basis V1.8.1: Schnitte, Lochbild, geänderte Maße (auch als PNG). **Nur V1.8.1 ist gültig:** Bei älteren Basen blieben Lamellen nach festem Griff hängen |
