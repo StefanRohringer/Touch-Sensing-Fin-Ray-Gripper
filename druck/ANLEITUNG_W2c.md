@@ -1,5 +1,7 @@
 # W2c Fin-Ray mit PLA-Fingernagel: alles für Druck, Bau und Test
 
+[🇬🇧 English (`GUIDE_W2c.md`)](GUIDE_W2c.md) · **🇩🇪 Deutsch**
+
 Stand 19.10.2026. Probe für sehr kleine Elektronikteile (0603, 0402). Der Finger bleibt die TPU-Lamelle V1.6-N (Basis V1.8.1): Sie kommt direkt in die Basis, mit den Querschrauben, dem Magneten, den Federn und dem Anschlag wie heute. Neu ist nur oben ein Zapfen, auf dem ein PLA-Fingernagel steckt. Basis, Platinen, Sensoren und Kabel bleiben.
 
 ## 1. Was im Paket ist

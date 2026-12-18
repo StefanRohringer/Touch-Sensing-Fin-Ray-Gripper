@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) --><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Greifer 3D</title>
+<title>Gripper 3D</title>
 <style>
 /* Layout: Werkstatt-Ansicht, links das Modell, rechts ein schmales Bedienfeld; am Handy untereinander */
 :root{
@@ -39,53 +39,53 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Semi+Condensed:wght@600&family=JetBrains+Mono:wght@400&display=swap">
 <div class="wrap">
   <div style="min-width:0">
-    <h1>Zwillings-Fin-Ray V1.8.1</h1>
-    <p class="sub">Zwei Finger mit je zwei weichen TPU-Lamellen. In jeder Lamelle sitzt ein Magnet, dahinter ein Magnetfeldsensor. Berührt die Lamelle etwas, weicht sie ein Stück zurück, der Magnet wandert mit, und der Sensor meldet „Kontakt“. So merkt der Greifer, wann er eine Traube hält, und kann aufhören zuzudrücken. Drehen mit Maus oder Finger, Zoom mit Rad oder zwei Fingern.</p>
-    <div id="view"><div id="lade">Modell wird geladen …</div><canvas id="hud" aria-hidden="true"></canvas></div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><h1>Twin Fin-Ray V1.8.1</h1><div style="display:flex;gap:6px"><button id="lang_en" type="button" style="font-weight:600">🇬🇧 EN</button><button id="lang_de" type="button">🇩🇪 DE</button></div></div>
+    <p class="sub"><span data-i18n="sub">Two fingers with two soft TPU lamellae each. Every lamella carries a magnet in front of a 3-axis magnetometer. When a lamella touches an object, it deflects, the magnet moves, and the sensor reports “Contact” so the gripper knows when it holds a grape and can stop squeezing. Drag to orbit, scroll/pinch to zoom.</span></p>
+    <div id="view"><div id="lade">Loading model …</div><canvas id="hud" aria-hidden="true"></canvas></div>
   </div>
   <div class="panel">
-    <button id="demo" type="button" class="haupt">▶ Vorführung starten</button>
+    <button id="demo" type="button" class="haupt">▶ Start demo</button>
     <div>
-      <div class="lab">Greiferweite (Anzeige)</div>
-      <input id="zu" type="range" min="3.19" max="87" step="0.01" value="45" aria-label="Greiferweite">
+      <div class="lab" data-i18n="lab_width">Jaw width (readout)</div>
+      <input id="zu" type="range" min="3.19" max="87" step="0.01" value="45" aria-label="Jaw width">
     </div>
-    <span id="status" class="state">offen</span>
+    <span id="status" class="state">open</span>
     <div class="werte">
-      <span>Greiferweite</span><b id="w_we">–</b>
-      <span>Spalt an den Rippen</span><b id="w_ab">–</b>
-      <span id="l_sp">Spalt an der Spitze</span><b id="w_sp">–</b>
-      <span>Federweg je Finger</span><b id="w_fw">–</b>
-      <span>Kraft je Finger (≈)</span><b id="w_kr">–</b>
-      <span>Magnetfeld am Chip</span><b>≈ 17 mT (N35)</b>
+      <span data-i18n="w_width">Jaw width</span><b id="w_we">–</b>
+      <span data-i18n="w_rib_gap">Gap at ribs</span><b id="w_ab">–</b>
+      <span id="l_sp">Gap at tip</span><b id="w_sp">–</b>
+      <span data-i18n="w_travel">Spring travel per finger</span><b id="w_fw">–</b>
+      <span data-i18n="w_force">Force per finger (≈)</span><b id="w_kr">–</b>
+      <span data-i18n="w_field">Field at chip</span><b>≈ 17 mT (N35)</b>
     </div>
     <div class="chk">
-      <div class="lab">Finger</div>
+      <div class="lab" data-i18n="lab_finger">Finger</div>
       <label><input type="radio" name="finger" value="std" checked> Fin-Ray V1.6-N</label>
-      <label><input type="radio" name="finger" value="w2c"> W2c mit Fingernagel</label>
+      <label><input type="radio" name="finger" value="w2c"> <span data-i18n="r_w2c">W2c with fingernail</span></label>
     </div>
     <div class="chk">
-      <div class="lab">Teil im Greifer</div>
-      <label><input type="radio" name="teil" value="traube" checked> Weintraube (≈ 18 mm, weich)</label>
-      <label><input type="radio" name="teil" value="smd"> SMD 0603 (0,8 mm)</label>
-      <label><input type="radio" name="teil" value="kein"> keins</label>
+      <div class="lab" data-i18n="lab_part">Part in gripper</div>
+      <label><input type="radio" name="teil" value="traube" checked> <span data-i18n="r_grape">Grape (≈ 18 mm, soft)</span></label>
+      <label><input type="radio" name="teil" value="smd"> <span data-i18n="r_smd">SMD 0603 (0.8 mm)</span></label>
+      <label><input type="radio" name="teil" value="kein"> <span data-i18n="r_none">none</span></label>
     </div>
     <div class="chk">
-      <div class="lab">Anzeigen</div>
-      <label><input id="c_basis" type="checkbox" checked> Basis (PLA)</label>
-      <label><input id="c_lam" type="checkbox" checked> Lamellen (TPU) und Nagel (PLA)</label>
-      <label><input id="c_pcb" type="checkbox" checked> Sensorplatinen und Magnete</label>
+      <div class="lab" data-i18n="lab_show">Show</div>
+      <label><input id="c_basis" type="checkbox" checked> <span data-i18n="c_base">Base (PLA)</span></label>
+      <label><input id="c_lam" type="checkbox" checked> <span data-i18n="c_lam">Lamellae (TPU) &amp; nail (PLA)</span></label>
+      <label><input id="c_pcb" type="checkbox" checked> <span data-i18n="c_pcb">Sensor PCBs &amp; magnets</span></label>
     </div>
-    <button id="reset" type="button">Ansicht zurücksetzen</button>
+    <button id="reset" type="button" data-i18n="reset">Reset view</button>
     <div class="leg">
-      <span><i style="background:var(--pla);border:1px solid var(--line)"></i>Basis, Nagel</span>
-      <span><i style="background:var(--tpu)"></i>Lamelle</span>
-      <span><i style="background:var(--pcb)"></i>Platine MLX90393</span>
-      <span><i style="background:#222"></i>Chip, Stecker</span>
-      <span><i style="background:#6a2c5e"></i>Teil</span>
-      <span><i style="background:#2fb36b"></i>Feld, Kontakt</span>
+      <span><i style="background:var(--pla);border:1px solid var(--line)"></i><span data-i18n="leg_base">Base, nail</span></span>
+      <span><i style="background:var(--tpu)"></i><span data-i18n="leg_lam">Lamella</span></span>
+      <span><i style="background:var(--pcb)"></i><span data-i18n="leg_pcb">MLX90393 PCB</span></span>
+      <span><i style="background:#222"></i><span data-i18n="leg_chip">Chip, plug</span></span>
+      <span><i style="background:#6a2c5e"></i><span data-i18n="leg_part">Part</span></span>
+      <span><i style="background:#2fb36b"></i><span data-i18n="leg_field">Field, contact</span></span>
     </div>
-    <p class="hinweis">Die Anzeige links oben zeigt je Lamelle (L1, L2 links, R1, R2 rechts), wie stark sich das Magnetfeld am Sensor ändert. Ab 200 µT gilt das als Kontakt. Am echten Greifer gemessen: bis etwa 2 mT bei festem Griff, Rauschen 1 bis 2 µT. Die Werte hier sind daraus gerechnet. In der Vorführung schließt der Greifer, bis alle vier Lamellen Kontakt melden, drückt dann nur noch leicht nach und hält.</p>
-    <p class="hinweis">Basis V1.8.1: 31,1 × 40,2 × 40,4 mm, Lamellen 5,9 mm weiter innen als bei V1.7, mehr Luft, damit keine Lamelle hängen bleibt. Platine mit der Rückseite an der Wand, Magnet–Chip 5,4 mm. Federrate etwa 3 N pro mm je Finger, harter Anschlag nach 1,9 mm. Spalt aus der Messung ganz zu (0,94 mm an der Nase bei Anzeige 3,19), sonst gerechnet, ± 0,5 mm. Größte Öffnung an den Rippen etwa 87 mm. Vereinfacht: Die Lamelle wird als Ganzes zurückgeschoben, die Biegung der Federn ist nicht gezeichnet.</p>
+    <p class="hinweis"><span data-i18n="note1">The top-left HUD shows each lamella’s magnetic field change (L1, L2 left; R1, R2 right). Above 200 µT counts as contact. Measured on the real gripper: up to ~2 mT on a firm grasp, 1–2 µT noise. Values here are modeled from those measurements. In the demo, the gripper closes until all four lamellae report contact, then gently holds.</span></p>
+    <p class="hinweis"><span data-i18n="note2">Base V1.8.1: 31.1 × 40.2 × 40.4 mm, lamellae moved 5.9 mm inward vs. V1.7 for extra clearance so they never stick. PCB flat back against the wall, magnet-to-chip gap 5.4 mm. Spring rate ~3 N/mm per finger, hard stop at 1.9 mm. Gap calibrated from closed measurement (0.94 mm at nose at readout 3.19), otherwise computed ±0.5 mm. Max opening at ribs ~87 mm. Simplified: each lamella shifts rigidly; leaf-spring bending is not rendered.</span></p>
   </div>
 </div>
 <!-- Modelle eingebettet: Basis V1.8.1, Lamellen V1.6-N, W2c (Stand 19.10.2026) -->
@@ -177,8 +177,47 @@ const ANTEIL={traube:0.55,smd:1,kein:1};
 const KONTAKT_UT=200;
 const wahl=n=>document.querySelector('input[name="'+n+'"]:checked').value;
 const zu=document.getElementById('zu');
-const mm=v=>v.toFixed(2).replace('.',',')+' mm';
-const zustand={fw:0,werte:[0,0,0,0],kontakte:0,text:'offen'};
+let LANG='en';
+const I18N={
+  en:{
+    title:'Gripper 3D', heading:'Twin Fin-Ray V1.8.1', loading:'Loading model …',
+    sub:'Two fingers with two soft TPU lamellae each. Every lamella carries a magnet in front of a 3-axis magnetometer. When a lamella touches an object, it deflects, the magnet moves, and the sensor reports “Contact” so the gripper knows when it holds a grape and can stop squeezing. Drag to orbit, scroll/pinch to zoom.',
+    demo_start:'▶ Start demo', demo_stop:'■ Stop demo',
+    lab_width:'Jaw width (readout)', w_width:'Jaw width', w_rib_gap:'Gap at ribs',
+    gap_nail:'Gap at nail tip', gap_nose:'Gap at nose',
+    w_travel:'Spring travel per finger', w_force:'Force per finger (≈)', w_field:'Field at chip',
+    lab_finger:'Finger', r_w2c:'W2c with fingernail', lab_part:'Part in gripper',
+    r_grape:'Grape (≈ 18 mm, soft)', r_smd:'SMD 0603 (0.8 mm)', r_none:'none',
+    lab_show:'Show', c_base:'Base (PLA)', c_lam:'Lamellae (TPU) & nail (PLA)', c_pcb:'Sensor PCBs & magnets',
+    reset:'Reset view', leg_base:'Base, nail', leg_lam:'Lamella', leg_pcb:'MLX90393 PCB', leg_chip:'Chip, plug', leg_part:'Part', leg_field:'Field, contact',
+    note1:'The top-left HUD shows each lamella’s magnetic field change (L1, L2 left; R1, R2 right). Above 200 µT counts as contact. Measured on the real gripper: up to ~2 mT on a firm grasp, 1–2 µT noise. Values here are modeled from those measurements. In the demo, the gripper closes until all four lamellae report contact, then gently holds.',
+    note2:'Base V1.8.1: 31.1 × 40.2 × 40.4 mm, lamellae moved 5.9 mm inward vs. V1.7 for extra clearance so they never stick. PCB flat back against the wall, magnet-to-chip gap 5.4 mm. Spring rate ~3 N/mm per finger, hard stop at 1.9 mm. Gap calibrated from closed measurement (0.94 mm at nose at readout 3.19), otherwise computed ±0.5 mm. Max opening at ribs ~87 mm. Simplified: each lamella shifts rigidly; leaf-spring bending is not rendered.',
+    hud_title:'TACTILE SENSING · FIELD CHANGE PER LAMELLA', hud_contact:'CONTACT',
+    st_stop:'at hard stop, too tight', st_grape:'grape grasped: all 4 lamellae in contact',
+    st_held:'grasped: all 4 lamellae in contact', st_some:k=>k+' of 4 lamellae in contact',
+    st_touch:'touching, below threshold', st_open:'open, no contact',
+  },
+  de:{
+    title:'Greifer 3D', heading:'Zwillings-Fin-Ray V1.8.1', loading:'Modell wird geladen …',
+    sub:'Zwei Finger mit je zwei weichen TPU-Lamellen. In jeder Lamelle sitzt ein Magnet, dahinter ein Magnetfeldsensor. Berührt die Lamelle etwas, weicht sie ein Stück zurück, der Magnet wandert mit, und der Sensor meldet „Kontakt“. So merkt der Greifer, wann er eine Traube hält, und kann aufhören zuzudrücken. Drehen mit Maus oder Finger, Zoom mit Rad oder zwei Fingern.',
+    demo_start:'▶ Vorführung starten', demo_stop:'■ Vorführung anhalten',
+    lab_width:'Greiferweite (Anzeige)', w_width:'Greiferweite', w_rib_gap:'Spalt an den Rippen',
+    gap_nail:'Spalt an der Nagelspitze', gap_nose:'Spalt an der Nase',
+    w_travel:'Federweg je Finger', w_force:'Kraft je Finger (≈)', w_field:'Magnetfeld am Chip',
+    lab_finger:'Finger', r_w2c:'W2c mit Fingernagel', lab_part:'Teil im Greifer',
+    r_grape:'Weintraube (≈ 18 mm, weich)', r_smd:'SMD 0603 (0,8 mm)', r_none:'keins',
+    lab_show:'Anzeigen', c_base:'Basis (PLA)', c_lam:'Lamellen (TPU) und Nagel (PLA)', c_pcb:'Sensorplatinen und Magnete',
+    reset:'Ansicht zurücksetzen', leg_base:'Basis, Nagel', leg_lam:'Lamelle', leg_pcb:'Platine MLX90393', leg_chip:'Chip, Stecker', leg_part:'Teil', leg_field:'Feld, Kontakt',
+    note1:'Die Anzeige links oben zeigt je Lamelle (L1, L2 links, R1, R2 rechts), wie stark sich das Magnetfeld am Sensor ändert. Ab 200 µT gilt das als Kontakt. Am echten Greifer gemessen: bis etwa 2 mT bei festem Griff, Rauschen 1 bis 2 µT. Die Werte hier sind daraus gerechnet. In der Vorführung schließt der Greifer, bis alle vier Lamellen Kontakt melden, drückt dann nur noch leicht nach und hält.',
+    note2:'Basis V1.8.1: 31,1 × 40,2 × 40,4 mm, Lamellen 5,9 mm weiter innen als bei V1.7, mehr Luft, damit keine Lamelle hängen bleibt. Platine mit der Rückseite an der Wand, Magnet–Chip 5,4 mm. Federrate etwa 3 N pro mm je Finger, harter Anschlag nach 1,9 mm. Spalt aus der Messung ganz zu (0,94 mm an der Nase bei Anzeige 3,19), sonst gerechnet, ± 0,5 mm. Größte Öffnung an den Rippen etwa 87 mm. Vereinfacht: Die Lamelle wird als Ganzes zurückgeschoben, die Biegung der Federn ist nicht gezeichnet.',
+    hud_title:'TASTSINN · FELDÄNDERUNG JE LAMELLE', hud_contact:'KONTAKT',
+    st_stop:'am Anschlag, zu fest', st_grape:'Traube gegriffen: alle 4 Lamellen melden Kontakt',
+    st_held:'gegriffen: alle 4 Lamellen melden Kontakt', st_some:k=>k+' von 4 Lamellen melden Kontakt',
+    st_touch:'berührt, noch unter der Schwelle', st_open:'offen, kein Kontakt',
+  },
+};
+const mm=v=>(LANG==='de'?v.toFixed(2).replace('.',','):v.toFixed(2))+' mm';
+const zustand={fw:0,werte:[0,0,0,0],kontakte:0,text:'open'};
 function rechne(weite,finger,teil){
   const ab=weite-0.75;                                  // Spalt an den Rippen; ganz zu (3,19) Nase 0,94 gemessen
   const spitze=finger==='w2c'?ab-2*NAGEL:ab-2*NASE;
@@ -213,16 +252,16 @@ function update(){
   zustand.fw=fw; zustand.kontakte=k;
   document.getElementById('w_we').textContent=mm(weite);
   document.getElementById('w_ab').textContent=mm(Math.max(0,ab));
-  document.getElementById('l_sp').textContent=finger==='w2c'?'Spalt an der Nagelspitze':'Spalt an der Nase';
+  document.getElementById('l_sp').textContent=finger==='w2c'?I18N[LANG].gap_nail:I18N[LANG].gap_nose;
   document.getElementById('w_sp').textContent=mm(Math.max(0,spitze));
   document.getElementById('w_fw').textContent=mm(fw);
-  document.getElementById('w_kr').textContent=(fw*3).toFixed(1).replace('.',',')+' N';
+  document.getElementById('w_kr').textContent=(LANG==='de'?(fw*3).toFixed(1).replace('.',','):(fw*3).toFixed(1))+' N';
   const st=document.getElementById('status'); let t;
-  if(roh>1.9) t='am Anschlag, zu fest';
-  else if(k===4) t=teil==='traube'?'Traube gegriffen: alle 4 Lamellen melden Kontakt':'gegriffen: alle 4 Lamellen melden Kontakt';
-  else if(k>0) t=k+' von 4 Lamellen melden Kontakt';
-  else if(fw>0) t='berührt, noch unter der Schwelle';
-  else t='offen, kein Kontakt';
+  const T=I18N[LANG]; if(roh>1.9) t=T.st_stop;
+  else if(k===4) t=teil==='traube'?T.st_grape:T.st_held;
+  else if(k>0) t=T.st_some(k);
+  else if(fw>0) t=T.st_touch;
+  else t=T.st_open;
   st.textContent=t; st.className=k>0||fw>0?'state an':'state'; zustand.text=t;
   zeichneHud();
 }
@@ -236,7 +275,7 @@ function zeichneHud(ctx,W,H,dpr){
   ctx.fillStyle=bg; ctx.strokeStyle=dunkel?'#323a40':'#d3d9de'; ctx.lineWidth=1;
   ctx.beginPath(); ctx.roundRect?ctx.roundRect(x0,y0,bw,h,6):ctx.rect(x0,y0,bw,h); ctx.fill(); ctx.stroke();
   ctx.fillStyle=mu; ctx.font='600 11px Barlow, system-ui, sans-serif'; ctx.textBaseline='middle';
-  ctx.fillText('TASTSINN · FELDÄNDERUNG JE LAMELLE',x0+10,y0+16);
+  ctx.fillText(I18N[LANG].hud_title,x0+10,y0+16);
   const bx=x0+38, bl=bw-38-128, MAX=2400;
   sensoren.forEach((s,i)=>{
     const y=y0+38+i*rh, ut=zustand.werte[i], an=ut>=KONTAKT_UT;
@@ -245,7 +284,7 @@ function zeichneHud(ctx,W,H,dpr){
     ctx.fillStyle=an?'#2fb36b':'#f0a030'; ctx.fillRect(bx,y-6,bl*Math.min(1,ut/MAX),12);
     const xs=bx+bl*KONTAKT_UT/MAX; ctx.strokeStyle=fg; ctx.setLineDash([2,2]); ctx.beginPath(); ctx.moveTo(xs,y-9); ctx.lineTo(xs,y+9); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle=fg; ctx.font='12px "JetBrains Mono", ui-monospace, monospace'; ctx.textAlign='right'; ctx.fillText(Math.round(ut)+' µT',bx+bl+58,y); ctx.textAlign='left';
-    if(an){ctx.fillStyle='#2fb36b'; ctx.font='600 11px Barlow, system-ui, sans-serif'; ctx.fillText('KONTAKT',bx+bl+64,y);}
+    if(an){ctx.fillStyle='#2fb36b'; ctx.font='600 11px Barlow, system-ui, sans-serif'; ctx.fillText(I18N[LANG].hud_contact,bx+bl+64,y);}
   });
   ctx.fillStyle=zustand.kontakte===4?'#2fb36b':fg; ctx.font='500 13px Barlow, system-ui, sans-serif';
   ctx.fillText(zustand.text,x0+10,y0+h-16);
@@ -268,8 +307,8 @@ function demoSchritt(dt){
   else if(demo.phase==='pause'){ if(demo.t>1.0){demo.phase='zu';demo.t=0;} }
   update();
 }
-function demoStart(){const teil=wahl('teil'); const start=teil==='smd'?14:45; zu.value=start; demo={phase:'pause',t:0.6,start}; demoBtn.textContent='■ Vorführung anhalten'; update();}
-function demoStop(){demo=null; demoBtn.textContent='▶ Vorführung starten';}
+function demoStart(){const teil=wahl('teil'); const start=teil==='smd'?14:45; zu.value=start; demo={phase:'pause',t:0.6,start}; demoBtn.textContent=I18N[LANG].demo_stop; update();}
+function demoStop(){demo=null; demoBtn.textContent=I18N[LANG].demo_start;}
 demoBtn.addEventListener('click',()=>demo?demoStop():demoStart());
 zu.addEventListener('pointerdown',demoStop);
 for(const n of ['finger','teil']) document.querySelectorAll('input[name="'+n+'"]').forEach(e=>e.addEventListener('change',()=>{ if(n==='teil'&&!demo) zu.value=e.target.value==='smd'?14:45; if(demo) demoStart(); update(); }));
@@ -282,7 +321,19 @@ function size(){const w=view.clientWidth,h=view.clientHeight; renderer.setSize(w
 new ResizeObserver(size).observe(view); size();
 let tAlt=performance.now();
 (function loop(){requestAnimationFrame(loop); const t=performance.now(); demoSchritt(Math.min(0.05,(t-tAlt)/1000)); tAlt=t; ctl.update(); renderer.render(scene,cam);})();
-window.__g={zu,update,cam,ctl,renderer,scene,hud,zeichneHud,rechne};
+function setLang(l){
+  LANG=l; const T=I18N[l];
+  document.title=T.title;
+  const h1=document.querySelector('h1'); if(h1) h1.textContent=T.heading;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n'); if(T[k]) el.textContent=T[k];});
+  demoBtn.textContent=demo?T.demo_stop:T.demo_start;
+  document.getElementById('lang_en').style.fontWeight=l==='en'?'600':'400';
+  document.getElementById('lang_de').style.fontWeight=l==='de'?'600':'400';
+  update();
+}
+document.getElementById('lang_en').addEventListener('click',()=>setLang('en'));
+document.getElementById('lang_de').addEventListener('click',()=>setLang('de'));
+window.__g={zu,update,cam,ctl,renderer,scene,hud,zeichneHud,rechne,setLang};
 })();
 </script>
 

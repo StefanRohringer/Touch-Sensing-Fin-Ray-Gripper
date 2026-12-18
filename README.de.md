@@ -2,6 +2,8 @@
 
 **Weiche 3D-gedruckte Finger, die fühlen, was sie greifen. Open Hardware.**
 
+[🇬🇧 English overview (`README.md`)](README.md) · [🇬🇧 Full English guide (`GUIDE.md`)](GUIDE.md) · **🇩🇪 Deutsch**
+
 <p align="center">
   <img src="bilder/spot.gif" width="100%" alt="Widescreen-Showreel Torsions-Fin-Ray V2.0-A: 2 spaltfreie Finger mit 4x 3D-Hall-Sensoren fühlen Formschluss, Härte, Querposition, Kippmoment, 1,8-mm-Flachteile, Seitenkollisionen und 0-mm-Touchdown beim Stapeln">
 </p>
@@ -81,7 +83,7 @@ Beim allerersten Start legen die Skripte eine eigene Python-Umgebung an. Das dau
 | `druck/ANLEITUNG_V2.0A.md`, `druck/GUIDE_V2.0A.md` | Ausführliche Anleitung, Bambu-Studio-Slicertabelle & 8-Modi-Tastsinn für V2.0-A (Deutsch & Englisch) |
 | `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | Klassische geteilte Zwillings-Fin-Ray-Lamellen V1.6-N, zwei Stück (eine linke, eine rechte), Innenseite unten |
 | `druck/W2c_Lamelle_TPU_2Stueck.stl`, `druck/W2c_Nagel_PLA_2Stueck.stl` | Variante W2c: Zwillingslamelle mit Zapfen und PLA-Fingernagel für sehr kleine Teile |
-| `druck/ANLEITUNG_W2c.md` | Druck, Zusammenbau und Test der Variante W2c |
+| `druck/ANLEITUNG_W2c.md`, `druck/GUIDE_W2c.md` | Druck, Zusammenbau und Test der Variante W2c (DE & EN) |
 | `bilder/spot.gif`, `bilder/spot_v2a.mp4`, `bilder/greifer.gif` | 6-Szenen-Widescreen-Showreel zu V2.0-A (GIF & Full-HD-1080p-MP4) sowie Trauben-/SMD-Clip |
 | `ansicht/greifer_3d.html` | 3D-Ansicht: im Browser öffnen (funktioniert offline (three.js in `ansicht/vendor/`) für die 3D-Bibliothek). Vorführung, Sensoranzeige je Lamelle, Greiferweite, Spalt, Fin-Ray oder W2c, Traube oder SMD-Teil |
 | **zeichnungen/** | |
@@ -90,7 +92,7 @@ Beim allerersten Start legen die Skripte eine eigene Python-Umgebung an. Das dau
 | `zeichnungen/Massblatt_Lamelle_V1.6N.pdf` | Maßblatt Fin-Ray-Lamelle V1.6-N: Profil, Federn, Magnettasche (auch als PNG) |
 | `zeichnungen/Massblatt_W2c_Fingernagel.pdf` | Maßblatt W2c: Nagel, Zapfen, Sitz auf den Lamellen (auch als PNG) |
 | **Anschluss und Löten** | |
-| `anschlussplan.svg` | Anschlussplan als Bild; `ANSCHLUSSPLAN.html` dasselbe mit Erklärungen, im Browser öffnen |
+| `anschlussplan.svg` | Anschlussplan als Bild; `ANSCHLUSSPLAN.html` (EN) & `ANSCHLUSSPLAN.de.html` (DE) dasselbe mit Erklärungen, im Browser öffnen |
 | `zeichnungen/Loetbruecken_A0_A1.png` | wo die Lötbrücken A0/A1 sitzen und wie man sie schließt (die Adressen in der Tabelle im Bild sind veraltet, richtig sind die in Abschnitt 4.1) |
 | **pico/** | |
 | `pico/main.py` | Programm für den Pico: liest die Sensoren etwa 50-mal pro Sekunde und schickt die Werte über USB |

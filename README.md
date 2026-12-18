@@ -30,7 +30,7 @@ PC ──USB── Pico (RP2040) ──I2C── hub ──┬── L1  left fi
 - **Zero-drop placement & stacking (`0.0 mm` touchdown).** Upward reaction shear when a held part touches a table or fragile stack rotates the 3D magnetic vector immediately — enabling gentle, feel-triggered release with 0 mm drop height.
 - **Swappable tips & adaptable base.** Variant **V2.0-A** (symmetrically tapered 1-piece finger, [`druck/GUIDE_V2.0A.md`](druck/GUIDE_V2.0A.md)), classic **V1.6-N** twin lamellae, and **W2c** PLA fingernails for `0603/0402` SMD parts all plug into the same **`Basis_V1.8.1_PLA`**. To adapt to other robot arms, only modify the base mounting flange (`zeichnungen/Massblatt_V1.8.1.pdf`).
 
-The full guide is in German: **[README.de.md](README.de.md)** (wiring, soldering, magnets, software, testing, printing, assembly).
+The full build, wiring, soldering, magnet, software, testing, printing, and assembly guide is available in both languages: **[GUIDE.md (English)](GUIDE.md)** · **[README.de.md (Deutsch)](README.de.md)**.
 
 ## What's in here
 
@@ -40,14 +40,14 @@ The full guide is in German: **[README.de.md](README.de.md)** (wiring, soldering
 | `druck/Lamelle_V2.0A_2Finger_TPU.stl` | **New (V2.0-A):** Symmetrically tapered 1-piece Fin-Ray finger (`28.04 → 15.00 mm`, decoupled magnet dome, `6×` tip micro-grippen, anti-snag parallel springs), TPU 95A (`~18.3 g`), rests 100% flat on its `4.27°` side face (`Z = 0`), print 2× |
 | `druck/GUIDE_V2.0A.md`, `druck/ANLEITUNG_V2.0A.md` | Complete build, Bambu Studio slicer table & 8-mode tactile guide for V2.0-A (English & German) |
 | `druck/Lamellen_V1.6N_TPU_2Stueck.stl` | Classic split twin Fin-Ray lamellae V1.6-N, TPU 95A, 2 per plate, print 2× |
-| `druck/W2c_*.stl`, `druck/ANLEITUNG_W2c.md` | Variant W2c: twin lamella with a PLA fingernail for very small parts (0603/0402 SMD) |
+| `druck/W2c_*.stl`, `druck/GUIDE_W2c.md`, `druck/ANLEITUNG_W2c.md` | Variant W2c: twin lamella with a PLA fingernail for very small parts (0603/0402 SMD) |
 | `zeichnungen/Massblatt_Lamelle_V2.0A.pdf` | Dimensioned DIN A3 engineering blueprint of the V2.0-A 1-piece Fin-Ray finger (also as PNG) |
 | `zeichnungen/Massblatt_V1.8.1.pdf` | Dimensioned drawing of the base V1.8.1 (also as PNG). **Only V1.8.1 is valid:** with older bases the lamellae could get stuck after a firm grip |
 | `zeichnungen/Massblatt_Lamelle_V1.6N.pdf` | Dimensioned drawing of the Fin-Ray lamella V1.6-N (also as PNG) |
 | `zeichnungen/Massblatt_W2c_Fingernagel.pdf` | Drawing of the W2c fingernail and its fit on the lamellae (also as PNG) |
 | `bilder/spot.gif`, `bilder/spot_v2a.mp4`, `bilder/greifer.gif` | Widescreen 6-act V2.0-A showcase (GIF & Full-HD 1080p MP4) + grape/SMD demo animation |
-| `ansicht/greifer_3d.html` | Interactive 3D view (open in a browser, works 100% offline — three.js r128 bundled in `ansicht/vendor/`): demo button, live sensor readout per lamella, gripper width, gaps, Fin-Ray or W2c, grape or SMD part |
-| `ANSCHLUSSPLAN.html`, `anschlussplan.svg` | Wiring diagram |
+| `ansicht/greifer_3d.html` | Interactive 3D view (open in a browser, works 100% offline — three.js r128 bundled in `ansicht/vendor/`, EN/DE toggle): demo button, live sensor readout per lamella, gripper width, gaps, Fin-Ray or W2c, grape or SMD part |
+| `ANSCHLUSSPLAN.html`, `ANSCHLUSSPLAN.de.html`, `anschlussplan.svg` | Wiring diagram (EN & DE) |
 | `zeichnungen/Loetbruecken_A0_A1.png` | Where to solder the address jumpers A0/A1 |
 | `pico/` | MicroPython firmware for the Raspberry Pi Pico: reads the four sensors and detects contact |
 | `pc/` | PC tools: live monitor with plots, CSV recording, flashing the Pico |
