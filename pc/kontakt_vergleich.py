@@ -20,12 +20,12 @@ CSV-Format wie von pc/start.sh und pc/monitor.sh (README 3.6).
 import argparse
 import csv
 import datetime
+import math
 import os
+import statistics
 import subprocess
 import sys
 import types
-
-import numpy as np
 
 PROJEKT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(PROJEKT, "pico"))
@@ -59,27 +59,41 @@ def lade(pfad):
             return float(s)
         except ValueError:
             return float("nan")
-    w = np.array([[zahl(v) for v in z[:-1]] for z in rumpf])
-    t = (w[:, i] - w[0, i]) / 1000.0
-    pc = w[:, 0] if kopf[0] == "pc_zeit" else None
-    xyz = {n: w[:, i + 1 + 4 * k: i + 4 + 4 * k] for k, n in enumerate(namen)}
+    w = [[zahl(v) for v in z[:-1]] for z in rumpf]
+    t0 = w[0][i] if w else 0.0
+    t = [(row[i] - t0) / 1000.0 for row in w]
+    pc = [row[0] for row in w] if kopf[0] == "pc_zeit" else None
+    xyz = {n: [(row[i + 1 + 4 * k], row[i + 2 + 4 * k], row[i + 3 + 4 * k]) for row in w]
+           for k, n in enumerate(namen)}
     return t, pc, namen, xyz
 
 
 def lauf(k, t, xyz):
-    an = np.zeros(len(t), bool)
+    an = [False] * len(t)
+    t_prev = None
     for j in range(len(t)):
         x, y, z = xyz[j]
         if x == x and y == y and z == z:
-            an[j] = k.neu(x, y, z, t[j] - t[j - 1] if j else 0.02)
+            dt_s = (t[j] - t_prev) if t_prev is not None else 0.02
+            an[j] = bool(k.neu(x, y, z, dt_s))
+            t_prev = t[j]
         else:
             an[j] = an[j - 1] if j else False
     return an
 
 
 def stuecke(an):
-    i = np.flatnonzero(np.diff(np.r_[0, an.astype(int), 0]))
-    return list(zip(i[::2], i[1::2]))
+    erg = []
+    start = None
+    for j, v in enumerate(an):
+        if v and start is None:
+            start = j
+        elif not v and start is not None:
+            erg.append((start, j))
+            start = None
+    if start is not None:
+        erg.append((start, len(an)))
+    return erg
 
 
 def uhr(pc, t, j):
@@ -90,8 +104,10 @@ def uhr(pc, t, j):
 
 def vergleichen(pfad, alt):
     t, pc, namen, xyz = lade(pfad)
-    dt = float(np.median(np.diff(t))) if len(t) > 1 else 0.02
-    print("== %s (%.0f s)" % (os.path.basename(pfad), t[-1] if len(t) else 0))
+    diffs = [t[j] - t[j - 1] for j in range(1, len(t)) if t[j] > t[j - 1]]
+    dt = statistics.median(diffs) if diffs else 0.02
+    dt = dt if dt > 0.0 else 0.02
+    print("== %s (%.0f s)" % (os.path.basename(pfad), t[-1] if t else 0))
     print("     %-28s | %-28s | EIN-Verzug neu-alt" % ("alt: Kontakte, Zeit", "neu: Kontakte, Zeit"))
     for n in namen:
         a = lauf(erkenner(alt, n), t, xyz[n])
@@ -109,9 +125,9 @@ def vergleichen(pfad, alt):
         nur_neu = ["%s (%.1f s)" % (uhr(pc, t, j0), t[j1 - 1] - t[j0])
                    for j0, j1 in sb if not any(i0 < j1 + nah and i1 > j0 for i0, i1 in sa)]
         print("  %s  %3d  %7.1f s %-9s | %3d  %7.1f s %-9s | %s" % (
-            n, len(sa), a.sum() * dt, "HAENGT" if a[-1] else "", len(sb), b.sum() * dt,
-            "HAENGT" if b[-1] else "",
-            "max %+.2f s, Median %+.2f s" % (max(verzug), np.median(verzug)) if verzug else "-"))
+            n, len(sa), sum(a) * dt, "HAENGT" if (a and a[-1]) else "",
+            len(sb), sum(b) * dt, "HAENGT" if (b and b[-1]) else "",
+            "max %+.2f s, Median %+.2f s" % (max(verzug), statistics.median(verzug)) if verzug else "-"))
         if nur_alt:
             print("        nur alt: " + ", ".join(nur_alt))
         if nur_neu:
@@ -124,53 +140,197 @@ def rampe(t, namen, xyz, alt):
     Rampe bis 600 uT, 5 s halten, Loslassen auf 35 % mit Zurueckkriechen (20 s)."""
     print("-- kuenstlicher Druck: Rampe auf 600 uT ab 20 s, 5 s halten, loslassen")
     print("     uT/s | alt: EIN nach / danach   | neu: EIN nach / danach")
-    m = t < t[0] + 200
+    if not t:
+        return
+    t0 = t[0]
+    idx = [j for j, tj in enumerate(t) if tj < t0 + 200.0]
+    if not idx:
+        return
+    tt = [t[j] - t0 for j in idx]
     for n in namen:
-        r = np.array(NEU.DRUCKRICHTUNG[n])
+        rx, ry, rz = NEU.DRUCKRICHTUNG[n]
+        base_v = [xyz[n][j] for j in idx]
         for rate in (5, 10, 20, 50, 100, 300, 3000):
-            tt = t[m] - t[0]
             s0, s1 = 20.0, 20.0 + 600.0 / rate
-            s2 = s1 + 5
-            if s2 + 10 > tt[-1]:
+            s2 = s1 + 5.0
+            if s2 + 10.0 > tt[-1]:
                 continue
-            h = np.where(tt < s0, 0, np.where(tt < s1, rate * (tt - s0), 600.0))
-            h = np.where(tt >= s2, 210.0 * np.exp(-(tt - s2) / 20.0), h)
-            v = xyz[n][m] + h[:, None] * r[None, :]
+            h = []
+            for tj in tt:
+                if tj < s0:
+                    h.append(0.0)
+                elif tj < s1:
+                    h.append(rate * (tj - s0))
+                elif tj < s2:
+                    h.append(600.0)
+                else:
+                    h.append(210.0 * math.exp(-(tj - s2) / 20.0))
+            v = [(bx + hj * rx, by + hj * ry, bz + hj * rz)
+                 for (bx, by, bz), hj in zip(base_v, h)]
             zeile = "  %s %5d |" % (n, rate)
             for modul in (alt, NEU):
                 an = lauf(erkenner(modul, n), tt, v)
-                ein = tt[np.argmax(an)] - s0 if an.any() else None
-                txt = ("%5.1f s bei %3.0f uT" % (ein, h[np.argmax(an)]) if ein is not None else "nie")
-                txt += " / " + ("HAENGT" if an[tt > s2 + 0.5].any() else "aus")
+                erste = next((j for j, flag in enumerate(an) if flag), None)
+                txt = ("%5.1f s bei %3.0f uT" % (tt[erste] - s0, h[erste])
+                       if erste is not None else "nie")
+                haengt = any(flag for tj, flag in zip(tt, an) if tj > s2 + 0.5)
+                txt += " / " + ("HAENGT" if haengt else "aus")
                 zeile += " %-24s |" % txt
             print(zeile)
 
 
-def richtung(pfad):
-    """Mittlere Druckrichtung je Sensor aus den Kontakten (Spitze ueber 300 uT) der alten,
-    richtungsfreien Erkennung (git main), weil die neue die Richtung schon voraussetzt."""
-    alt = alt_laden("737eb0a")    # letzte Fassung ohne Druckrichtung (16.10.)
-    t, pc, namen, xyz = lade(pfad)
+class _RichtungsfreiKontakt:
+    """Eigenstaendige richtungsfreie Kontakterkennung zum Einmessen von DRUCKRICHTUNG.
+
+    Braucht keine Git-Historie und funktioniert auch in einem ZIP-Download ohne .git.
+    Nach dem Loslassen wird das Zurueckkriechen in Gegenrichtung zur letzten Spitze
+    ausgeblendet (MERKEN_S / TAU_ZURUECK_S + langsame Gegenprobe), damit kein falscher
+    Gegenkontakt den gemittelten Richtungsvektor verfaelscht.
+    """
+
+    def __init__(self):
+        self.ein_ut = NEU.EIN_UT
+        self.gegenprobe_ut = NEU.GEGENPROBE_UT
+        self.aus_ut = NEU.AUS_UT
+        self.aus_anteil = NEU.AUS_ANTEIL
+        self.tau_s = NEU.TAU_S
+        self.tau_l_s = NEU.TAU_L_S
+        self.merken_s = NEU.MERKEN_S
+        self.tau_zurueck_s = NEU.TAU_ZURUECK_S
+        self.zuruecksetzen()
+
+    def zuruecksetzen(self):
+        self.basis = None
+        self.basis_l = None
+        self.an = False
+        self.spitze = 0.0
+        self.richtung = (0.0, 0.0, 0.0)
+        self.letzte_richtung = None
+        self.seit_aus = None
+
+    def neu(self, x, y, z, dt_s):
+        if not (dt_s > 0.0):
+            dt_s = 0.0
+        if self.basis is None:
+            self.basis = [x, y, z]
+            self.basis_l = [x, y, z]
+            return False
+        dx, dy, dz = x - self.basis[0], y - self.basis[1], z - self.basis[2]
+        d = (dx * dx + dy * dy + dz * dz) ** 0.5
+
+        if self.an:
+            if d > self.spitze:
+                self.spitze = d
+                if d > 0.0:
+                    self.richtung = (dx / d, dy / d, dz / d)
+            rx, ry, rz = self.richtung
+            p = dx * rx + dy * ry + dz * rz
+            if p < self.aus_ut or p < self.aus_anteil * self.spitze:
+                self.an = False
+                self.letzte_richtung = self.richtung
+                self.basis = [x, y, z]
+                self.seit_aus = 0.0
+            return self.an
+
+        lx, ly, lz = x - self.basis_l[0], y - self.basis_l[1], z - self.basis_l[2]
+        dl = (lx * lx + ly * ly + lz * lz) ** 0.5
+        if self.seit_aus is not None:
+            self.seit_aus += dt_s
+            if self.seit_aus > self.merken_s:
+                self.seit_aus = None
+
+        rueck = False
+        rueck_l = False
+        if self.seit_aus is not None and self.letzte_richtung is not None:
+            rx, ry, rz = self.letzte_richtung
+            rueck = (dx * rx + dy * ry + dz * rz) < 0.0
+            rueck_l = (lx * rx + ly * ry + lz * rz) < 0.0
+
+        if (not rueck and d > self.ein_ut and dl > self.gegenprobe_ut
+                and (dx * lx + dy * ly + dz * lz) > 0.0):
+            self.an = True
+            self.spitze = d
+            self.richtung = (dx / d, dy / d, dz / d)
+        else:
+            a = self.tau_zurueck_s if rueck else self.tau_s
+            self.basis = NEU._nach(self.basis, x, y, z, min(dt_s / a, 1.0))
+            al = self.tau_zurueck_s if rueck_l else self.tau_l_s
+            self.basis_l = NEU._nach(self.basis_l, x, y, z, min(dt_s / al, 1.0))
+        return self.an
+
+
+def _messe_richtungen_detail(pfad):
+    t, _pc, namen, xyz = lade(pfad)
+    details = {}
+    alle_b = []
+    z_median = {}
     for n in namen:
-        k = alt.Kontakt()
+        k = _RichtungsfreiKontakt()
         vek = []
+        z_werte = []
+        t_prev = None
         for j in range(len(t)):
             x, y, z = xyz[n][j]
-            if x != x:
+            if x != x or y != y or z != z:
                 continue
+            alle_b.append((x * x + y * y + z * z) ** 0.5)
+            z_werte.append(z)
             vor = k.an
-            an = k.neu(x, y, z, t[j] - t[j - 1] if j else 0.02)
-            if vor and not an and k.spitze > 300:
+            dt_s = (t[j] - t_prev) if t_prev is not None else 0.02
+            an = k.neu(x, y, z, dt_s)
+            t_prev = t[j]
+            if vor and not an and k.spitze > 300.0:
                 vek.append(k.richtung)
+        if z_werte:
+            z_median[n] = statistics.median(z_werte)
         if not vek:
-            print("  %s: kein Kontakt" % n)
+            details[n] = None
             continue
-        u = np.array(vek)
-        mitte = u.mean(axis=0)
-        mitte /= np.linalg.norm(mitte)
-        winkel = np.degrees(np.arccos(np.clip(u @ mitte, -1, 1)))
-        print('  "%s": (%.3f, %.3f, %.3f),   # %d Kontakte, hoechstens %.0f Grad daneben' % (
-            n, mitte[0], mitte[1], mitte[2], len(u), winkel.max()))
+        sx = sum(u[0] for u in vek) / len(vek)
+        sy = sum(u[1] for u in vek) / len(vek)
+        sz = sum(u[2] for u in vek) / len(vek)
+        norm = (sx * sx + sy * sy + sz * sz) ** 0.5
+        if norm == 0.0:
+            details[n] = None
+            continue
+        mitte = (sx / norm, sy / norm, sz / norm)
+        winkel = [
+            math.degrees(math.acos(max(-1.0, min(1.0, u[0] * mitte[0] + u[1] * mitte[1] + u[2] * mitte[2]))))
+            for u in vek
+        ]
+        details[n] = (mitte, len(vek), max(winkel))
+    roh_z = z_median if (alle_b and statistics.median(alle_b) > 1000.0) else None
+    return details, roh_z
+
+
+def messe_richtungen(pfad):
+    """Misst die mittlere Einheits-Druckrichtung je Sensor aus einer CSV-Aufnahme."""
+    details, _roh_z = _messe_richtungen_detail(pfad)
+    return {n: val[0] for n, val in details.items() if val is not None}
+
+
+def richtung(pfad):
+    """Mittlere Druckrichtung je Sensor aus Kontakten (> 300 uT) bestimmen und ausgeben."""
+    details, roh_z = _messe_richtungen_detail(pfad)
+    print("DRUCKRICHTUNG = {")
+    for n, val in details.items():
+        if val is None:
+            print("    # %s: kein Kontakt (> 300 uT)" % n)
+            continue
+        mitte, anzahl, max_w = val
+        print('    "%s": (%.3f, %.3f, %.3f),   # %d Kontakte, hoechstens %.0f Grad daneben' % (
+            n, mitte[0], mitte[1], mitte[2], anzahl, max_w))
+    print("}")
+    if roh_z:
+        pos = [n for n, zv in roh_z.items() if zv > 0]
+        neg = [n for n, zv in roh_z.items() if zv < 0]
+        if pos and neg:
+            print("# Hinweis (Rohwerte): unterschiedliche z-Vorzeichen im Ruhefeld erkannt")
+            print("#   z > 0: %s | z < 0: %s (gegenlaeufige Magnetpolung)." % (
+                ", ".join("%s (%+.0f uT)" % (n, roh_z[n]) for n in pos),
+                ", ".join("%s (%+.0f uT)" % (n, roh_z[n]) for n in neg)))
+            print("#   Die ausgegebenen DRUCKRICHTUNG-Vektoren gleichen das automatisch aus.")
+    return {n: val[0] for n, val in details.items() if val is not None}
 
 
 def main():

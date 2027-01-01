@@ -225,8 +225,13 @@ def live(port):
             if len(d):
                 ymax = max(ymax, np.nanmax(d[:, 4]) * 1.1)
             letzter = d[-1, 4] if len(d) else float("nan")
-            marke = "KONTAKT" if n in kontakt.split() else ""
-            if n + "!SAETTIGUNG" in kontakt:
+            tokens = kontakt.split()
+            marke = ""
+            if n in tokens:
+                marke = "KONTAKT"
+            elif n + "~seite" in tokens:
+                marke = "SEITE (~seite)"
+            if n + "!SAETTIGUNG" in tokens:
                 marke = "SAETTIGUNG!"
             zeilen.append("%-3s %7.0f uT  %s" % (n, letzter, marke))
             if n == auswahl["name"] and len(d):
@@ -268,6 +273,23 @@ def kontakte_berechnen(t, werte, namen):
     return erg
 
 
+def seiten_berechnen(t, werte, namen):
+    """Aussen-/Seitenkollision (~seite) je Sensor und Messung (wie auf dem Pico)."""
+    erg = []
+    for i, name in enumerate(namen):
+        k = kontakt.Kontakt(name)
+        seite = np.zeros(len(t), bool)
+        for j in range(len(t)):
+            x, y, z = werte[j, 1 + 4 * i: 4 + 4 * i]
+            if x == x and y == y and z == z:
+                k.neu(x, y, z, t[j] - t[j - 1] if j else 0.02)
+                seite[j] = k.seite
+            else:
+                seite[j] = seite[j - 1] if j else False
+        erg.append(seite)
+    return erg
+
+
 def auswerten(pfad):
     if not os.path.exists(pfad):                  # nur der Name: im Ordner messungen suchen
         from greifer_lesen import MESS_ORDNER
@@ -295,6 +317,7 @@ def auswerten(pfad):
         print("Hinweis: Diese Aufnahme ist in ROHWERTEN (absolutes Feld, Taste r am Pico). Die Kontakte")
         print("unten sind trotzdem richtig, sie werden aus den Messwerten neu berechnet.")
     an_alle = kontakte_berechnen(t, werte, namen)
+    seite_alle = seiten_berechnen(t, werte, namen)
     print("%-4s %10s %10s %8s %12s  %s" % ("", "Rauschen", "Maximum", "Kontakte", "Kontaktzeit", "staerkste Achse beim Maximum"))
     for i, n in enumerate(namen):
         x, y, z, b = (werte[:, 1 + 4 * i + k] for k in range(4))
@@ -309,9 +332,15 @@ def auswerten(pfad):
         kontaktzeit = float(np.sum(np.diff(t)[an[1:]])) if len(t) > 1 else 0.0
         j = int(np.nanargmax(b)) if np.any(b == b) else 0
         achse, wert = max((("x", x[j]), ("y", y[j]), ("z", z[j])), key=lambda e: abs(e[1]))
-        print("%-4s %7.1f uT %7.0f uT %8d %10.1f s  %s %+.0f uT" %
+        zusatz = ""
+        if seite_alle[i].any():
+            sa = seite_alle[i]
+            n_seite = int(np.sum(sa[1:] & ~sa[:-1]) + (sa[0] if len(sa) else 0))
+            t_seite = float(np.sum(np.diff(t)[sa[1:]])) if len(t) > 1 else 0.0
+            zusatz = "   | ~seite: %d (%.1f s)" % (n_seite, t_seite)
+        print("%-4s %7.1f uT %7.0f uT %8d %10.1f s  %s %+.0f uT%s" %
               (n, rauschen, np.nanmax(b),
-               kontakte, kontaktzeit, achse, wert))
+               kontakte, kontaktzeit, achse, wert, zusatz))
     print("Rauschen = Zittern von |B| von Messung zu Messung ausserhalb der Kontakte.")
     print("Kontakte = mit pico/kontakt.py aus den Messwerten berechnet (wie der Pico).")
 
@@ -325,8 +354,11 @@ def auswerten(pfad):
             ax.plot(t, werte[:, 1 + 4 * i + k], color=farbe, lw=0.8, label=achse)
         ax.fill_between(t, 0, 1, where=an_alle[i], color="tab:green", alpha=0.18, lw=0,
                         transform=ax.get_xaxis_transform(), label="Kontakt")
+        if seite_alle[i].any():
+            ax.fill_between(t, 0, 1, where=seite_alle[i], color="tab:orange", alpha=0.22, lw=0,
+                            transform=ax.get_xaxis_transform(), label="~seite")
         ax.set_ylabel("%s (uT)" % n)
-        ax.legend(loc="upper right", ncol=4, fontsize=8)
+        ax.legend(loc="upper right", ncol=5 if seite_alle[i].any() else 4, fontsize=8)
         ax.grid(alpha=0.3)
     ax_b.set_ylabel("|B| absolut (uT)" if roh else "|B| (uT)")
     ax_b.legend(loc="upper right", ncol=4, fontsize=8)
