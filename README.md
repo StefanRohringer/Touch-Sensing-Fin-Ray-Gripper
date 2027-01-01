@@ -54,12 +54,13 @@ The full build, wiring, soldering, magnet, software, testing, printing, and asse
 
 ## Quick start
 
-1. Print 2 bases (PLA) and 2 lamella plates (TPU), glue a 4 × 2 mm N35 magnet into each lamella, all the same way round.
+1. Print 2 bases (PLA) and 2 finger/lamella sets (TPU). **Check magnet polarity before gluing** (stack-and-mark + verify identical `z`-axis sign across all 4 sensors in `pc/monitor.sh`, see [`GUIDE.md`](GUIDE.md) Sections 5.2–5.3), then glue a 4 × 2 mm N35 magnet into each pocket, all the same way round.
 2. Set the I2C address jumpers on the four MLX90393 boards (none / A0 / A1 / A0+A1 → 0x18 to 0x1B).
 3. Wire Pico → I2C hub → sensors (3V3 on pin 36, GND pin 38, SDA GP4 pin 6, SCL GP5 pin 7), then plug in USB.
 4. On Linux you need `python3-venv` and `python3-tk` (`sudo apt install python3-venv python3-tk`) and your user in the `dialout` group.
 5. Flash MicroPython onto the Pico, then run `pc/pico_aufspielen.sh`.
 6. Run `pc/monitor.sh` for the live view. The scripts create their own Python venv on first start (Linux).
+7. **Calibrate `DRUCKRICHTUNG` once** after gluing magnets or upgrading to V2.0-A: record 1× in `pc/monitor.sh` (press each finger inward), run `.venv/bin/python pc/kontakt_vergleich.py <file>.csv --richtung`, enter the vectors in `pico/kontakt.py`, re-flash with `pc/pico_aufspielen.sh`, and verify by hand (see [`druck/GUIDE_V2.0A.md`](druck/GUIDE_V2.0A.md) Section 4 / [`GUIDE.md`](GUIDE.md) Section 3.7).
 
 ## Developer
 

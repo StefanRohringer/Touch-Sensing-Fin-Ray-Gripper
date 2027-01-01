@@ -2,7 +2,7 @@
 
 ![Technical Blueprint Lamella V2.0-A](../zeichnungen/Massblatt_Lamelle_V2.0A.png)
 
-> **100% Plug-and-Play Upgrade for `Basis_V1.8.1_PLA`:** Replaces the previous **4 narrow individual lamellae** (`V1.6-N`, two side-by-side per jaw) with **2 symmetrically tapered, heavy-duty 1-piece TPU Fin-Ray fingers (`28.04 → 15.00 mm`)** — while keeping **all 4 `MLX90393` 3D magnetometers (`L1, L2, R1, R2`)**, wiring, Raspberry Pi Pico firmware (`pico/kontakt.py`), and host software **100% unchanged**.
+> **Mechanical Drop-In Upgrade for `Basis_V1.8.1_PLA`:** Replaces the previous **4 narrow individual lamellae** (`V1.6-N`, two side-by-side per jaw) with **2 symmetrically tapered, heavy-duty 1-piece TPU Fin-Ray fingers (`28.04 → 15.00 mm`)**. All 4 `MLX90393` 3D magnetometers (`L1, L2, R1, R2`), wiring, and host software remain unchanged; after gluing the magnets, calibrate `DRUCKRICHTUNG` in `pico/kontakt.py` once (~5 minutes, see Section 4).
 
 ---
 
@@ -68,8 +68,9 @@ Combining **elastic parallel-spring yaw torsion**, the **decoupled magnet dome**
 
 ## 4. Assembly & Upgrade
 
-1. **Glue Magnets All the Same Way Round:** Glue one **`Ø 4 × 2 mm` N35 neodymium magnet** flush into each lateral pocket (`Ø 4.24 × 2.12 mm`) of the magnet dome with a drop of CA glue — **all four magnets oriented the same way round, marked flat face pointing outward** (`README.md`, Section 5.2 → matches `pico/kontakt.py` out of the box).
+1. **Check Polarity Before Gluing & Glue Magnets:** Stack-and-mark all four **`Ø 4 × 2 mm` N35 neodymium magnets** first and verify **before gluing** that all four sensors (`L1, L2, R1, R2`) show the **same `z`-axis sign** in the Pico rest field / `pc/monitor.sh` pole indicator (see [`../GUIDE.md`](../GUIDE.md), Sections 5.2–5.3). Then glue one magnet flush into each lateral pocket (`Ø 4.24 × 2.12 mm`) of the magnet dome with a drop of CA glue — all four oriented the same way round, marked flat face pointing outward.
 2. **Insert & Bolt into `Basis_V1.8.1_PLA`:** Slide the symmetric foot slot down over the two `2.0 mm` PLA center tabs in `Basis_V1.8.1_PLA` and secure with the **2 stock transverse screws** through the `Ø 2.70 mm` holes.
-3. **Check Travel & Zero Baseline:** Press the gripping flank back to its `1.90 mm` stop by hand to verify crisp return, then re-zero (`n`) in `pc/monitor.sh` — done!
+3. **Mandatory Step — Calibrate `DRUCKRICHTUNG`:** After upgrading to V2.0-A (or regluing any magnet), record once in `pc/monitor.sh` while firmly pressing each finger inward several times, run `.venv/bin/python pc/kontakt_vergleich.py <file>.csv --richtung`, enter the printed `DRUCKRICHTUNG` vectors in `pico/kontakt.py`, and flash to the Pico via `pc/pico_aufspielen.sh`. *Why this is required:* the free-standing V2.0-A magnet dome shifts the `L2/R2` field vectors by ~17–26°, and an accidentally inverted magnet flips the sign completely — calibrating once guarantees reliable detection on every build.
+4. **Hand Counter-Check & Zero Baseline:** Press the gripping flank back to its `1.90 mm` stop by hand to verify crisp return to `0`, re-zero (`n`) in `pc/monitor.sh`, and verify by hand: **inward squeeze** cleanly triggers all four channels (`L1 L2 R1 R2`); **outer/side press** produces **no** false inward contact (strong outer/lateral deflection raises the separate `~seite` flag).
 
 <!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

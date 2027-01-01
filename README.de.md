@@ -28,7 +28,7 @@ PC ──USB── Pico (RP2040) ──I2C── Hub ──┬── L1  linker 
 - **Ertastet Tischoberflächen & greift Flachteile (`ab 1,5–1,8 mm`).** Die auf `15,0 mm` verjüngte Vollmaterial-Keilspitze mit **`6×` feinen Spitzen-Grippen** und scharfer Schaufel-Lippe dient beim Absenken als taktiler Höhentaster (`Z = 0`) und greift Kleinteile, flache Platinen sowie schwarze, glänzende oder transparente Objekte, bei denen Tiefenkameras blind sind.
 - **3D-Seitenkollisions-Schutz (`~seite`).** Über den 3D-Feldvektor unterscheidet der Finger regulären Greifdruck innen von seitlichem Anstoßen der Fingeraußenwand (z. B. an Karton- oder Behälterwänden).
 - **Fühlt das Ablegen mit 0 mm Fallhöhe (Touchdown).** Setzt ein gegriffenes Teil auf dem Tisch oder einem Stapel auf, dreht die Bodenkraft den 3D-Vektor sofort – für stoßfreies Ablegen und Loslassen nach Gefühl.
-- **Plug & Play & übertragbar auf andere Arme.** **V2.0-A** (symmetrisch verjüngter 1-Stück-Finger, siehe [`druck/ANLEITUNG_V2.0A.md`](druck/ANLEITUNG_V2.0A.md)), **V1.6-N** (Zwillingslamellen) und **W2c** (PLA-Fingernagel für SMD `0603/0402`) passen alle ohne Umbau in dieselbe **`Basis_V1.8.1_PLA`** (`zeichnungen/Massblatt_V1.8.1.pdf`).
+- **Mechanisches Drop-in & übertragbar auf andere Arme.** **V2.0-A** (symmetrisch verjüngter 1-Stück-Finger, siehe [`druck/ANLEITUNG_V2.0A.md`](druck/ANLEITUNG_V2.0A.md)), **V1.6-N** (Zwillingslamellen) und **W2c** (PLA-Fingernagel für SMD `0603/0402`) passen mechanisch ohne Umbau in dieselbe **`Basis_V1.8.1_PLA`** (`zeichnungen/Massblatt_V1.8.1.pdf`). Nach dem Einkleben neuer Magnete oder der Umrüstung auf V2.0-A wird einmalig die `DRUCKRICHTUNG` kalibriert (Abschnitt 3.7).
 
 Stand: Basis V1.8.1, 1-Stück-Fin-Ray V2.0-A (symmetrisch verjüngt, freistehender Magnet-Dom, 2 Finger / 4 Sensoren), Zwillingslamellen V1.6-N, Variante W2c. Pico mit MicroPython v1.29.0.
 
@@ -132,7 +132,7 @@ pc/monitor.sh greifer_2026-10-16_194112.csv   # Aufnahme auswerten
 **Live-Fenster:**
 - **oben:** Abweichung |B| vom Nullpunkt je Sensor über die letzten 10 Sekunden (ob Kontakt ist, entscheidet der Pico, siehe 3.7; angezeigt rechts)
 - **unten:** x, y, z des Sensors, der rechts unter „Sensor unten“ gewählt ist
-- **rechts:** aktueller Wert je Sensor mit „KONTAKT“ oder „SAETTIGUNG!“, Knopf **Nullpunkt** (Finger dabei nicht berühren), Knopf **Aufnahme starten/stoppen**, **Pol-Anzeige** (Abschnitt 5) und die letzten Meldungen vom Pico
+- **rechts:** aktueller Wert je Sensor mit „KONTAKT“, „SEITE (~seite)“ oder „SAETTIGUNG!“, Knopf **Nullpunkt** (Finger dabei nicht berühren), Knopf **Aufnahme starten/stoppen**, **Pol-Anzeige** (Abschnitt 5) und die letzten Meldungen vom Pico
 - Beenden: Fenster schließen
 
 Beim Start nimmt der Monitor automatisch einen neuen Nullpunkt. Finger in den ersten Sekunden also nicht berühren.
@@ -194,7 +194,7 @@ D,12345,0,3,-4,4,1,-2,0,2,-
 
 - Zeilen mit `#` sind Meldungen, `K,` ist die Kopfzeile, `D,` sind Messwerte.
 - Pro Sensor vier Zahlen: Abweichung in x, y, z und der Betrag, in Mikrotesla (µT), bezogen auf den Nullpunkt.
-- Ganz hinten steht, welcher Sensor Kontakt meldet (Druck in Druckrichtung über 200 µT, siehe 3.7), sonst ein Strich. `L1!SAETTIGUNG` heißt: Magnet zu nah.
+- Ganz hinten steht, welcher Sensor Innen-Kontakt meldet (Druck in Druckrichtung über 200 µT, siehe 3.7), sonst ein Strich. `L1~seite` heißt: starke Außen- oder Seitenkollision außerhalb des 70°-Greifkegels (Firmware 3, siehe 3.7). `L1!SAETTIGUNG` heißt: Magnet zu nah.
 
 Tasten (in Thonny unten eintippen, dann Enter):
 
@@ -206,9 +206,9 @@ Tasten (in Thonny unten eintippen, dann Enter):
 | `s` | umschalten: langsam (5 Zeilen/s) ↔ schnell (etwa 85 Zeilen/s) |
 | `k` | Kopfzeile noch einmal senden |
 | `f` / `l` | immer schnell / immer langsam (für Programme, die den Zustand nicht kennen) |
-| `v` | Firmware-Version melden: `# firmware 2` |
+| `v` | Firmware-Version melden: `# firmware 3` |
 
-**Schnittstelle für andere Programme** (verbindlich): Zeilen `K,…` (Kopf), `D,…` (Messung), `#…` (Meldung) wie oben, Befehle als einzelne Zeichen. Die Zahl `FIRMWARE` oben in `pico/main.py` steigt, wenn sich daran etwas ändert; der ROS-Knoten fragt sie mit `v` ab und warnt bei einer anderen Version. Firmware 2 (16.10.): Befehle `f`, `l`, `v` neu.
+**Schnittstelle für andere Programme** (verbindlich): Zeilen `K,…` (Kopf), `D,…` (Messung), `#…` (Meldung) wie oben, Befehle als einzelne Zeichen. Die Zahl `FIRMWARE` oben in `pico/main.py` steigt, wenn sich daran etwas ändert; der ROS-Knoten fragt sie mit `v` ab und warnt bei einer anderen Version. Firmware 2 (16.10.): Befehle `f`, `l`, `v` neu; Firmware 3: Seitenkollisions-Flag `~seite` (z. B. `L1~seite`) in der Spalte `kontakt`.
 
 Die Sensoren werden **nur beim Start** des Pico-Programms gesucht. Wer einen Sensor dazusteckt: USB ab, stecken, USB wieder dran.
 
@@ -229,7 +229,7 @@ Die Sensoren werden **nur beim Start** des Pico-Programms gesucht. Wer einen Sen
 
 **Was der Sensor sieht:** Jeder echte Druck schiebt die Lamelle an den Parallelfedern als Ganzes zurück. Das Feld ändert sich deshalb immer in fast dieselbe Richtung, die **Druckrichtung** des Sensors: bei festem Druck höchstens 24° Abweichung (Aufnahmen 16.10. und 17.10., Greifen, obere und untere Lamelle, Drücken von Hand), bei leichter Berührung 51 bis 59°. Das TPU **kriecht**: Nach dem Loslassen schleicht das Feld über viele Sekunden bis Minuten zurück, nach festem Druck (2000 µT) bleiben anfangs mehrere hundert µT stehen, bei L2 am 17.10. sogar 1200 µT. Die Basis (PLA), die Platinen und die Seeed-Backe fühlen nichts.
 
-Deshalb zählt nur der **Anteil der Änderung in Druckrichtung**. Bewegungen quer oder entgegen dazu sind nie Kontakt:
+Deshalb zählt für regulären Greifkontakt nur der **Anteil der Änderung in Druckrichtung**. Bewegungen quer oder entgegen dazu lösen nie einen falschen Innen-Kontakt aus (starke Außen-/Seitenstöße über `SEITE_EIN_UT = 420 µT` werden getrennt als `~seite` gemeldet):
 
 | Zustand | Was passiert |
 |---|---|
@@ -239,6 +239,7 @@ Deshalb zählt nur der **Anteil der Änderung in Druckrichtung**. Bewegungen que
 | im Kontakt | Die Basis bleibt stehen, die Spitze wird gemerkt. **Langes Festhalten bleibt Kontakt.** |
 | Kontakt AUS | Der Anteil in Druckrichtung fällt unter 40 % der Spitze (oder unter 100 µT). Fällt das Feld beim Loslassen unter die Basis, ist sofort AUS. Beide Basislinien springen auf den aktuellen Wert. |
 | nach dem AUS | 5 s lang folgen beide Basislinien dem Zurückkriechen schnell (0,3 s), damit ein neuer Druck gleich danach erkannt wird. |
+| Seitenkollision (`~seite`) | Außerhalb des 70°-Greifkegels und außerhalb der 5-s-Kriechphase: Abstand zur schnellen Basis über `SEITE_EIN_UT` (420 µT) und zur langsamen Basis über `SEITE_GEGENPROBE_UT` (200 µT) meldet getrennt `L1~seite` usw. (nie Innen-Kontakt). AUS unter `SEITE_AUS_UT` (200 µT) oder 40 % der Spitze; echter Innen-Druck übernimmt sofort. |
 
 **Vorher/nachher** (17.10., `pc/kontakt_vergleich.py`, alt = Erkennung vom 16.10. „schnelle Änderung in jede Richtung“):
 
@@ -254,17 +255,17 @@ Deshalb zählt nur der **Anteil der Änderung in Druckrichtung**. Bewegungen que
 
 Der „langsame Druck bis 284 µT ohne Kontakt“ vom 17.10. (01:56) war kein Druck: Gelesen wurde 17 s nach dem Loslassen, das Feld kroch gerade zurück. Ebenso L1 129 µT (01:54) und L2 1271 µT (01:58). „Kein Kontakt“ war dort richtig. Die Werte `ut` sind der Abstand zum Nullpunkt, nicht die Kraft.
 
-**Der Preis:** Druck aus der **Gegenrichtung** (Lamelle von außen oder hinten ausgelenkt, am 17.10. einmal bei L1 mit −1000 µT gesehen) meldet keinen Kontakt mehr.
+**Außen- und Seitenstöße (`~seite`):** Druck aus der Gegenrichtung oder quer zum Finger (z. B. Lamelle von außen oder hinten ausgelenkt, am 17.10. einmal bei L1 mit −1000 µT gesehen) löst **nie** einen falschen Innen-Greifkontakt aus. Erst oberhalb von `SEITE_EIN_UT = 420 µT` (sicher über der R1-Öffnungs-Störung von 339 µT bei 81° und Armfahrten bis 65 µT) setzt Firmware 3 getrennt das Flag `~seite` (z. B. `L1~seite`).
 
-**Am Arm noch zu prüfen:** Ein **Stoß auf die Lamellenspitze** wurde am 16.10. von Hand erkannt (alte Erkennung); seine Feldrichtung ist nicht aufgezeichnet. Liegt sie mehr als 70° neben der Druckrichtung, erkennt die neue Fassung ihn nicht mehr. Ebenso langsames Drücken und Öffnen auf 87 mm am echten Pico. Die Kraft, ab der ein Kontakt gemeldet wird, und die Zeit bis zur Meldung sind noch nicht gemessen; beides braucht es, bevor der Tastsinn den Arm anhalten darf.
+**Am Arm noch zu prüfen:** Ein **Stoß auf die Lamellenspitze** wurde am 16.10. von Hand erkannt (alte Erkennung); seine Feldrichtung ist nicht aufgezeichnet. Liegt sie mehr als 70° neben der Druckrichtung, meldet die neue Fassung ihn erst ab `SEITE_EIN_UT` als `~seite` (nicht als Innen-Kontakt). Ebenso langsames Drücken und Öffnen auf 87 mm am echten Pico. Die Kraft, ab der ein Kontakt gemeldet wird, und die Zeit bis zur Meldung sind noch nicht gemessen; beides braucht es, bevor der Tastsinn den Arm anhalten darf.
 
 Folge für die Kalibrierung: Die Stärke (Anteil in Druckrichtung) ist gut messbar; *wo* an der Lamelle gedrückt wird, zeigt sich höchstens schwach in der Richtung (Abweichungen von 10 bis 24°).
 
 **Offen:** Nach sehr festem, wiederholtem Drücken kann der Kontakt hängen bleiben, wenn das Kriechen mehr als 40 % der Spitze stehen lässt (R1 am 17.10. um 01:58: 650 µT von 1500 µT; vorher genauso). 50 % statt 40 % löst das, schneidet aber echtes Halten ab (L2 hält beim Greifen am 16.10. bei 55 bis 60 % der Spitze). Braucht eine eigene AUS-Regel, etwa das Kriechen erkennen.
 
-**Druckrichtung neu messen**, wenn ein Magnet neu geklebt oder umgedreht wird (Umdrehen kippt das Vorzeichen von z, Abschnitt 5.1), sonst erkennt die Lamelle nichts mehr: Aufnahme starten, die Lamelle einige Male zügig drücken, dann `.venv/bin/python pc/kontakt_vergleich.py --richtung messungen/<datei>.csv` und die ausgegebene Zeile in `DRUCKRICHTUNG` oben in `pico/kontakt.py` eintragen.
+**Druckrichtung neu messen**, nach jeder Umrüstung auf V2.0-A oder wenn ein Magnet neu geklebt bzw. umgedreht wird (Umdrehen kehrt alle drei Vorzeichen `x, y, z` um, und der freistehende V2.0-A-Magnet-Dom dreht die Feldvektoren an `L2/R2` um ~17–26°): Aufnahme in `pc/monitor.sh` starten, jeden Finger mehrfach kräftig nach innen drücken, dann `.venv/bin/python pc/kontakt_vergleich.py messungen/<datei>.csv --richtung` ausführen, die ausgegebene `DRUCKRICHTUNG` oben in `pico/kontakt.py` eintragen, mit `pc/pico_aufspielen.sh` auf den Pico spielen und von Hand gegenprüfen (Innen-Druck = alle 4 `L1 L2 R1 R2`; Außen-Druck = kein falscher Innen-Kontakt).
 
-**Einstellen:** Die Werte stehen oben in `pico/kontakt.py` (`EIN_UT`, `LANGSAM_UT`, `GEGENPROBE_UT`, `WINKEL_EIN`, `AUS_UT`, `AUS_ANTEIL`, `TAU_S`, `TAU_L_S`, `MERKEN_S`, `TAU_ZURUECK_S`, `DRUCKRICHTUNG`). Dieselbe Datei benutzt die PC-Auswertung, beide entscheiden also gleich. Nach einer Änderung `pc/pico_aufspielen.sh` ausführen. Vorher an den Aufnahmen prüfen: `.venv/bin/python pc/kontakt_vergleich.py messungen/*.csv` vergleicht mit der Fassung auf `main` (`--alt <rev>` für eine andere, `--rampe` zusätzlich mit künstlichem langsamem Druck); `pc/monitor.sh <datei>.csv` zeigt die Kontakte im Diagramm.
+**Einstellen:** Die Werte stehen oben in `pico/kontakt.py` (`EIN_UT`, `LANGSAM_UT`, `GEGENPROBE_UT`, `WINKEL_EIN`, `AUS_UT`, `AUS_ANTEIL`, `TAU_S`, `TAU_L_S`, `MERKEN_S`, `TAU_ZURUECK_S`, `SEITE_EIN_UT`, `SEITE_GEGENPROBE_UT`, `SEITE_AUS_UT`, `SEITE_AUS_ANTEIL`, `DRUCKRICHTUNG`). Dieselbe Datei benutzt die PC-Auswertung, beide entscheiden also gleich. Nach einer Änderung `pc/pico_aufspielen.sh` ausführen. Vorher an den Aufnahmen prüfen: `.venv/bin/python pc/kontakt_vergleich.py messungen/*.csv` vergleicht mit der Fassung auf `main` (`--alt <rev>` für eine andere, `--rampe` zusätzlich mit künstlichem langsamem Druck); `pc/monitor.sh <datei>.csv` zeigt die Kontakte im Diagramm.
 
 Die Erkennung arbeitet auf dem absoluten Feld und ist deshalb unabhängig vom Nullpunkt und vom Rohwert-Modus.
 
@@ -279,7 +280,7 @@ Hinweis: Die Spalten `L1b` usw. in der CSV sind weiter der Abstand zum **Nullpun
 | `L1x`, `L1y`, `L1z` | Abweichung vom Nullpunkt je Achse in µT |
 | `L1b` | Betrag der Abweichung in µT |
 | … | dasselbe für L2, R1, R2 (nur angeschlossene Sensoren) |
-| `kontakt` | welche Sensoren Kontakt melden, sonst `-` |
+| `kontakt` | welche Sensoren Innen-Kontakt (`L1`), Seitenkollision (`L1~seite`) oder Sättigung (`L1!SAETTIGUNG`) melden, sonst `-` |
 
 Die Datei lässt sich auch in LibreOffice Calc öffnen (Trennzeichen Komma).
 
@@ -342,12 +343,10 @@ Die Magnete: Delaga 4 × 2 mm, Neodym N35, scheibenförmig. Sie sind **durch die
 
 ### 5.1 Ist es egal, wie der Magnet zum Sensor steht?
 
-**Für „Kontakt ja/nein“: ja.** Das Programm wertet den Betrag der Änderung aus. Welcher Pol zum Chip zeigt oder ob der Magnet schräg steht, ist dafür egal. Wird der Magnet umgedreht, drehen sich nur die Vorzeichen von x, y und z um.
-
-**Im fertigen Finger: nein**, aus drei Gründen:
+**Nein, die Ausrichtung zählt**, aus drei Gründen:
 
 1. **Flache Seite zum Chip.** Dann landet das Feld vor allem auf der z-Achse des Sensors, und die verträgt etwa 30 mT. Die x- und y-Achse vertragen nur etwa 19 mT. Im Finger kommen etwa 17 mT an. Läge der Magnet auf der Kante, wäre das knapp an der Grenze. Die Tasche in der Lamelle gibt die richtige Lage vor, wenn der Magnet flach drinliegt.
-2. **Alle gleich herum.** Dann zeigen alle vier Sensoren gleiche Vorzeichen. Das braucht die Kalibrierung, besonders für die Kontakthöhe (Test-Schritt 3: Verhältnis zweier Achsen). Außerdem stört jeder Magnet seinen Nachbarsensor im selben Finger dann auf dieselbe, vorhersehbare Weise.
+2. **Alle gleich herum.** Die Kontakterkennung in `pico/kontakt.py` wertet den Anteil entlang `DRUCKRICHTUNG` aus (Abschnitt 3.7): Wird ein Magnet verkehrt herum eingeklebt, drehen sich alle drei Vorzeichen (`x, y, z`) um, und ohne erneute Kalibrierung meldet der Kanal keinen Innen-Kontakt. Gleiche Polung hält zudem die Vorzeichen für die Kontakthöhe (`ΔBy / ΔBx`) und die Nachbarsensor-Kopplung konsistent.
 3. **Abstand.** Nicht näher als etwa 4 mm an den Chip, sonst läuft der Sensor in die Sättigung (`!SAETTIGUNG`). Im Finger sind es 5,4 mm, da passiert das nicht. Bei Handtests schon.
 
 ### 5.2 Gleich herum markieren (ohne Kompass)
@@ -371,15 +370,15 @@ Wo Nord ist, muss man **nicht** wissen. Wichtig ist nur, dass alle vier gleich h
    ```
 
    Ob die Markierung Nord oder Süd ist, verrät das Zusammenschnappen nicht. Das ist auch nicht nötig. Wer es trotzdem wissen will: Abschnitt 5.4.
-3. **Einkleben:** Mit einem Tropfen Kleber in die Tasche der Lamelle, **markierte Seite nach außen**, also zur Seitenwand und Platine hin. Für die Software ist das gleichwertig mit „Nordpol nach außen“ aus dem alten Plan: Hauptsache, alle gleich.
+3. **Einkleben:** Erst die Polung prüfen (Abschnitt 5.3), dann mit einem Tropfen Kleber in die Tasche der Lamelle kleben, **markierte Seite nach außen**, also zur Seitenwand und Platine hin. Für die Software ist das gleichwertig mit „Nordpol nach außen“ aus dem alten Plan: Hauptsache, alle gleich.
 
 Vorsicht: Neodym-Magnete schnappen hart zusammen und können dabei splittern. Nicht zwischen Finger kommen lassen, von Handy, Bankkarten und Uhren fernhalten.
 
-### 5.3 Prüfen mit dem Monitor (optional, vor dem Kleben)
+### 5.3 Polung vor dem Kleben prüfen (dringend empfohlen)
 
-1. `pc/monitor.sh` starten, rechts unter „Sensor unten“ den Sensor wählen.
-2. Magnet mit der markierten Seite **an die glatte Rückseite** der Platine halten (so wie später im Finger), Abstand etwa 5 mm.
-3. Rechts steht z. B. „L1 Pol: z MINUS (-5.2 mT)“. Bei jedem Magneten muss dasselbe stehen. Steht einmal PLUS, ist die Markierung auf der falschen Seite.
+1. `pc/monitor.sh` starten, rechts unter „Sensor unten“ den Sensor wählen (oder beim Pico-Start das `# <Sensor> Ruhefeld: ... z ...`-Vorzeichen ablesen).
+2. Jeden Magneten mit der markierten Seite **an die glatte Rückseite** der Platine halten (so wie später im Finger), Abstand etwa 5 mm.
+3. Rechts steht z. B. „L1 Pol: z MINUS (-5.2 mT)“. Bei allen vier Magneten (`L1, L2, R1, R2`) muss **dasselbe `z`-Vorzeichen** stehen. Steht einmal PLUS statt MINUS (oder umgekehrt), ist die Markierung auf der falschen Seite – vor dem Kleben umdrehen!
 
 Immer von derselben Seite der Platine messen: Von vorne (Bauteilseite) gemessen dreht sich das Vorzeichen um. Unter etwa 1 mT zeigt die Anzeige „Magnet näher ran“.
 
@@ -456,9 +455,10 @@ Material: Basis 16,1 cm³, **gewogen 19,5 g** pro Stück (39 g für beide); Lame
 ### 8.2 Zusammenbau je Finger
 
 1. Basis mit den 4 Seeed-Schrauben auf die Backe schrauben. Die Schrauben gehen von oben durch die großen Zugangslöcher.
-2. Magnet mit einem Tropfen Kleber in die Tasche jeder Lamelle (Außenseite, unten an der Nabe). Alle gleich herum, markierte Seite nach außen (Abschnitt 5).
-3. Lamellen links und rechts der Mittelwand einsetzen, Magnet zeigt zur Seitenwand.
+2. Polung der Magnete vor dem Kleben prüfen (Abschnitt 5.2–5.3), dann je einen Magneten mit einem Tropfen Kleber in die Tasche kleben (markierte Seite nach außen).
+3. Finger/Lamellen einsetzen (V2.0-A: symmetrischen Fußschlitz über die Mittelstege schieben, siehe [`druck/ANLEITUNG_V2.0A.md`](druck/ANLEITUNG_V2.0A.md), Abschnitt 4; V1.6-N: linke und rechte Lamelle neben die Mittelwand), Magnet zeigt zur Seitenwand.
 4. Die 2 Querschrauben durch Wand, Fuß, Mittelwand, Fuß, Wand stecken.
 5. Lötbrücken vorher setzen (4.1). Kabel in den oberen Stecker der Platine stecken, dann die Platine von oben in das Fach schieben, **Bauteile und Chip nach außen**, die glatte Rückseite zur Wand. Welche kurze Kante unten ist, ist egal (beide Lagen geprüft). Sie soll mit leichtem Druck bis auf die Auflage rutschen.
+6. **`DRUCKRICHTUNG` kalibrieren & Hand-Gegenprobe:** Einmalig in `pc/monitor.sh` aufnehmen (jeden Finger mehrfach kräftig nach innen drücken), `.venv/bin/python pc/kontakt_vergleich.py messungen/<datei>.csv --richtung` ausführen, die `DRUCKRICHTUNG`-Vektoren in `pico/kontakt.py` eintragen und mit `pc/pico_aufspielen.sh` auf den Pico spielen (Abschnitt 3.7).
 
-Handtest: Mit dem Daumen gegen die Greiffläche drücken. Der Finger soll sich etwa 2 mm nach hinten schieben und dann hart anschlagen.
+Handtest: Mit dem Daumen gegen die Greiffläche drücken – der Finger schiebt sich sauber ~2 mm nach hinten bis zum Anschlag und schnellt frei zurück. Im Monitor muss Innen-Druck alle vier Kanäle (`L1 L2 R1 R2`) melden, während Außen-Druck keinen falschen Innen-Kontakt auslöst (starke Außenstöße melden `~seite`).
