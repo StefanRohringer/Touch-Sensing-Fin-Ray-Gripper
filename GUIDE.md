@@ -28,7 +28,7 @@ PC ──USB── Pico (RP2040) ──I2C── hub ──┬── L1  left fi
 - **Probes table surfaces & picks flat parts (`≥ 1.5–1.8 mm`).** The `15.0 mm` tapered solid wedge tip with **`6×` fine micro-grippen** and a crisp scooping lip acts as a tactile Z-probe (`Z = 0`) and picks small parts, flat PCBs, and glossy, black, or transparent objects where depth cameras fail.
 - **3D outer side-collision guard (`~seite`).** Using the 3D field vector, the finger distinguishes normal inward grip force from lateral bumps against bin or box walls.
 - **Zero-drop placement & stacking (`0.0 mm` touchdown).** When a held part contacts a table or stack, the upward reaction force immediately rotates the 3D vector — enabling gentle release by feel.
-- **Plug & play & adaptable to other arms.** **V2.0-A** (1-piece tapered finger, [`druck/GUIDE_V2.0A.md`](druck/GUIDE_V2.0A.md)), **V1.6-N** (twin lamellae), and **W2c** (PLA fingernail for `0603/0402` SMD parts, [`druck/GUIDE_W2c.md`](druck/GUIDE_W2c.md)) all drop into the same **`Basis_V1.8.1_PLA`** (`zeichnungen/Massblatt_V1.8.1.pdf`).
+- **Mechanical drop-in & adaptable to other arms.** **V2.0-A** (1-piece tapered finger, [`druck/GUIDE_V2.0A.md`](druck/GUIDE_V2.0A.md)), **V1.6-N** (twin lamellae), and **W2c** (PLA fingernail for `0603/0402` SMD parts, [`druck/GUIDE_W2c.md`](druck/GUIDE_W2c.md)) all drop mechanically into the same **`Basis_V1.8.1_PLA`** (`zeichnungen/Massblatt_V1.8.1.pdf`). After gluing new magnets or upgrading to V2.0-A, run a quick one-time `DRUCKRICHTUNG` calibration (Section 3.7).
 
 Status: Base V1.8.1, 1-piece Fin-Ray V2.0-A (symmetrically tapered, decoupled magnet dome, 2 fingers / 4 sensors), twin lamellae V1.6-N, variant W2c. Pico running MicroPython v1.29.0.
 
@@ -134,7 +134,7 @@ pc/monitor.sh greifer_2026-10-16_194112.csv   # replay/analyze a CSV recording
 **Live window:**
 - **Top plot:** magnitude `|B|` offset from zero per sensor over the last 10 seconds (contact state comes from the Pico, see Section 3.7).
 - **Bottom plot:** `x, y, z` components of the selected sensor.
-- **Right panel:** live reading per sensor (`KONTAKT` / `SAETTIGUNG!`), **Zero** button (do not touch the fingers), **Record start/stop**, **pole indicator** (Section 5), and recent Pico status messages.
+- **Right panel:** live reading per sensor (`KONTAKT` / `SEITE (~seite)` / `SAETTIGUNG!`), **Zero** button (do not touch the fingers), **Record start/stop**, **pole indicator** (Section 5), and recent Pico status messages.
 - Close the window to exit.
 
 On startup, the monitor automatically zeroes all sensors — avoid touching the fingers during the first few seconds.
@@ -196,7 +196,7 @@ D,12345,0,3,-4,4,1,-2,0,2,-
 
 - `#` lines are status messages, `K,` is the header, `D,` lines are measurements.
 - Four numbers per sensor: `x, y, z` deltas and magnitude `|B|` in microtesla (`µT`) relative to zero.
-- Last column lists sensors reporting contact (`> 200 µT` along press direction, Section 3.7), otherwise `-`. `L1!SAETTIGUNG` means the magnet is too close.
+- Last column lists sensors reporting inward contact (`> 200 µT` along press direction, Section 3.7), otherwise `-`. `L1~seite` indicates a strong outer/lateral collision outside the 70° inward cone (Firmware 3, Section 3.7). `L1!SAETTIGUNG` means the magnet is too close.
 
 Single-character commands (send with Enter):
 
@@ -208,9 +208,9 @@ Single-character commands (send with Enter):
 | `s` | Toggle slow (5 Hz) ↔ fast (~85 Hz) streaming |
 | `k` | Resend CSV header |
 | `f` / `l` | Force fast / slow mode |
-| `v` | Report firmware version (`# firmware 2`) |
+| `v` | Report firmware version (`# firmware 3`) |
 
-**Host integration contract:** `K,…`, `D,…`, and `#…` lines as above, single-character commands. `FIRMWARE` at the top of `pico/main.py` increments on breaking changes. Firmware 2 (16 Oct) added `f`, `l`, and `v`.
+**Host integration contract:** `K,…`, `D,…`, and `#…` lines as above, single-character commands. `FIRMWARE` at the top of `pico/main.py` increments on breaking changes. Firmware 2 (16 Oct) added `f`, `l`, and `v`; Firmware 3 added the side-collision token `~seite` (e.g., `L1~seite`) in the `kontakt` column.
 
 Sensors are probed **only at boot**. After plugging or unplugging a sensor, power-cycle USB.
 
@@ -231,7 +231,7 @@ Defined at the top of `pico/main.py`:
 
 **Physics:** Real pressing shifts the lamella cleanly along its parallel leaf springs, so the magnetic field moves consistently along one **press direction** per sensor (measured max deviation `24°` on firm presses, `51–59°` on light touch; 16–17 Oct recordings). TPU exhibits **viscoelastic creep**: after releasing a firm press (`2000 µT`), several hundred µT can linger for seconds to minutes (up to `1200 µT` on L2 on 17 Oct).
 
-Therefore, only the **projection along the press direction** counts. Orthogonal or opposite shifts never trigger contact:
+Therefore, only the **projection along the press direction** triggers inward grip contact. Orthogonal or opposite shifts never cause a false inward contact (strong outer/lateral bumps above `SEITE_EIN_UT = 420 µT` are reported separately as `~seite`):
 
 | State | Behavior |
 | --- | --- |
@@ -241,6 +241,7 @@ Therefore, only the **projection along the press direction** counts. Orthogonal 
 | In contact | Baselines freeze; peak projection is tracked. **Sustained holding stays in contact.** |
 | Contact OFF | Projection drops below `40%` of peak (or `< 100 µT`). Both baselines jump to the current reading. |
 | Post-release | For `5 s`, both baselines track creep-back rapidly (`0.3 s`) so immediate re-grasps still trigger cleanly. |
+| Side collision (`~seite`) | Outside the 70° inward cone and outside the 5 s post-release creep window: distance from fast baseline `> SEITE_EIN_UT` (`420 µT`) and slow baseline `> SEITE_GEGENPROBE_UT` (`200 µT`) raises `L1~seite` etc. (never false inward contact). Releases below `SEITE_AUS_UT` (`200 µT`) or `40%` of peak; genuine inward grip takes over immediately. |
 
 **Before/after validation** (17 Oct, `pc/kontakt_vergleich.py`; old = omnidirectional fast-change detector from 16 Oct):
 
@@ -254,17 +255,17 @@ Therefore, only the **projection along the press direction** counts. Orthogonal 
 | 17 Oct full 28 min session (arm motion up to `65 µT`, jaw 3–87 mm) | False contacts (L1 inversion, R1 open) | Zero false contacts |
 | Synthetic slow ramp to `600 µT` then release | Never triggered; release latched falsely | `100 µT/s` at 2 s, `50 µT/s` at 4 s, `20 µT/s` at 11 s, `10 µT/s` at 24 s; fast press 0.1 s; clean release |
 
-**Trade-off:** Forces in the **opposite direction** (lamella pushed from the back/outside) do not trigger contact.
+**Outer & side collisions (`~seite`):** Forces from the opposite or lateral direction (e.g., lamella pushed from outside/behind, seen once at −1000 µT on L1 on 17 Oct) **never** trigger a false inward grip contact. Above `SEITE_EIN_UT = 420 µT` (safely above the 339 µT at 81° R1 jaw-opening crosstalk and 65 µT arm motion), Firmware 3 raises the separate `~seite` flag (e.g., `L1~seite`).
 
 **Still open:** Repeated very firm presses can latch if residual creep stays above `40%` of the peak (R1 on 17 Oct: `650 / 1500 µT`). Raising the threshold to `50%` would break genuine holds (L2 holds around `55–60%`). Minimum trigger force and response latency should also be measured on the arm before wiring touch directly into an emergency stop.
 
-**Re-measuring press direction** after regluing or flipping a magnet: record a few crisp thumb presses, run `.venv/bin/python pc/kontakt_vergleich.py --richtung messungen/<file>.csv`, and paste the output into `DRUCKRICHTUNG` in `pico/kontakt.py`.
+**Re-measuring press direction** after upgrading to V2.0-A or regluing/flipping any magnet (flipping inverts all three axes `x, y, z`, and the free-standing V2.0-A magnet dome shifts the `L2/R2` field vectors by ~17–26°): record once in `pc/monitor.sh` while firmly pressing each finger inward several times, run `.venv/bin/python pc/kontakt_vergleich.py messungen/<file>.csv --richtung`, paste the output into `DRUCKRICHTUNG` in `pico/kontakt.py`, flash via `pc/pico_aufspielen.sh`, and verify by hand (inward squeeze = all 4 `L1 L2 R1 R2`; outer press = no false inward contact).
 
-**Tuning:** Constants live at the top of `pico/kontakt.py` (`EIN_UT`, `LANGSAM_UT`, `GEGENPROBE_UT`, `WINKEL_EIN`, `AUS_UT`, `AUS_ANTEIL`, `TAU_S`, `TAU_L_S`, `MERKEN_S`, `TAU_ZURUECK_S`, `DRUCKRICHTUNG`). Re-flash with `pc/pico_aufspielen.sh` after editing. Compare against `main` with `.venv/bin/python pc/kontakt_vergleich.py messungen/*.csv`.
+**Tuning:** Constants live at the top of `pico/kontakt.py` (`EIN_UT`, `LANGSAM_UT`, `GEGENPROBE_UT`, `WINKEL_EIN`, `AUS_UT`, `AUS_ANTEIL`, `TAU_S`, `TAU_L_S`, `MERKEN_S`, `TAU_ZURUECK_S`, `SEITE_EIN_UT`, `SEITE_GEGENPROBE_UT`, `SEITE_AUS_UT`, `SEITE_AUS_ANTEIL`, `DRUCKRICHTUNG`). Re-flash with `pc/pico_aufspielen.sh` after editing. Compare against `main` with `.venv/bin/python pc/kontakt_vergleich.py messungen/*.csv`.
 
 Detection operates on the absolute field, so it is unaffected by zeroing or raw-value mode. (CSV columns `L1b` etc. remain offsets from zero and may stay `> 200 µT` during creep — always trust the `kontakt` column.)
 
-**CSV format** (one row per sample, comma-separated): `pc_zeit` (Unix epoch), `ms` (Pico milliseconds), `L1x,L1y,L1z,L1b,…` (µT deltas for connected sensors), `kontakt` (active sensors or `-`).
+**CSV format** (one row per sample, comma-separated): `pc_zeit` (Unix epoch), `ms` (Pico milliseconds), `L1x,L1y,L1z,L1b,…` (µT deltas for connected sensors), `kontakt` (inward contact e.g. `L1`, side collision `L1~seite`, saturation `L1!SAETTIGUNG`, or `-`).
 
 ---
 
@@ -315,20 +316,20 @@ Magnets: **4 × 2 mm N35 neodymium discs**, axially magnetized through the flat 
 ### 5.1 Orientation matters for the assembled finger
 
 1. **Flat face toward the chip.** Places the main field on the z-axis (`±30 mT` limit vs. `±19 mT` on x/y). Installed field is `~17 mT`, safely below saturation.
-2. **All four facing the same way.** Keeps signs consistent across sensors for height calibration (`ΔBy/ΔBx`) and predictable neighbor crosstalk.
+2. **All four facing the same way.** Contact detection in `pico/kontakt.py` projects along `DRUCKRICHTUNG` (Section 3.7): an inverted magnet flips all three signs (`x, y, z`) and fails to trigger inward contact unless recalibrated. Matching polarity also keeps signs consistent for height sensing (`ΔBy/ΔBx`) and neighbor crosstalk.
 3. **Clearance.** Stay `≥ 4 mm` from the chip (finger pocket gives `5.4 mm`) to avoid `!SAETTIGUNG`.
 
 ### 5.2 Marking consistent polarity (no compass needed)
 
 1. **Stack** all four magnets into one column — they self-align.
 2. **Mark** the top face of the top magnet with a marker, remove it, and repeat until all four are marked on the same pole. (Two attracting faces are always opposite poles `N ↔ S`, so the exposed top face of every magnet in the stack is identical.)
-3. **Glue** each magnet into its pocket with a drop of superglue, **marked face pointing outward** toward the side wall and PCB.
+3. **Verify & glue:** Check polarity first (Section 5.3), then glue each magnet into its pocket with a drop of superglue, **marked face pointing outward** toward the side wall and PCB.
 
 Caution: Neodymium magnets snap hard and can shatter — keep them away from fingers, phones, cards, and watches.
 
-### 5.3 Checking polarity with the monitor (optional)
+### 5.3 Checking polarity before gluing (strongly recommended)
 
-Launch `pc/monitor.sh`, hold each magnet's marked face ~5 mm from the **smooth back** of the PCB, and verify every sensor reads the **same sign** (e.g., `z MINUS (-5.2 mT)`).
+Launch `pc/monitor.sh` (or read the `# <sensor> Ruhefeld: ... z ...` rest-field output on Pico boot), hold each magnet's marked face ~5 mm from the **smooth back** of the PCB, and verify all four magnets (`L1, L2, R1, R2`) produce the **same `z`-axis sign** (e.g., all `z MINUS (-5.2 mT)`). If one reads the opposite sign, flip it before gluing.
 
 ### 5.4 Typical bench readings (L1)
 
@@ -391,11 +392,12 @@ Measured weights (classic V1.6-N): base `19.5 g` each (`39 g` pair); lamella `8.
 ### 8.2 Assembly per finger
 
 1. Bolt the base to the jaw using the 4 stock Seeed screws through the top access holes.
-2. Glue a `4 × 2 mm` N35 magnet into each lamella pocket (outer side, near the hub), all with the **marked face outward** (Section 5).
-3. Insert the lamellae into the base with magnets facing the outer walls.
+2. Check magnet polarity before gluing (Sections 5.2–5.3), then glue a `4 × 2 mm` N35 magnet into each pocket with the **marked face outward**.
+3. Insert the finger/lamellae into the base with magnets facing the outer walls (V2.0-A: slide the symmetric foot slot over the center tabs, see [`druck/GUIDE_V2.0A.md`](druck/GUIDE_V2.0A.md), Section 4; V1.6-N: left and right lamella beside the center wall).
 4. Insert the 2 cross-bolts through wall → foot → center wall → foot → wall.
 5. Bridge address jumpers first (Section 4.1). Plug the cable into the **top** PCB connector, then slide the PCB into the slot from above with **components and chip facing outward** (smooth back against the wall). Either short edge down works; push gently until seated.
+6. **Calibrate `DRUCKRICHTUNG` & hand counter-check:** Record once in `pc/monitor.sh` while firmly pressing each finger inward several times, run `.venv/bin/python pc/kontakt_vergleich.py messungen/<file>.csv --richtung`, enter the `DRUCKRICHTUNG` vectors in `pico/kontakt.py`, and flash via `pc/pico_aufspielen.sh` (Section 3.7).
 
-Bench check: press the gripping face with your thumb — it should deflect smoothly by `~2 mm` and hit a firm mechanical stop.
+Bench check: press the gripping face with your thumb — it should deflect smoothly by `~2 mm` to the mechanical stop and snap freely back. In `pc/monitor.sh`, inward squeeze must trigger all four channels (`L1 L2 R1 R2`), while pressing from the outside produces no false inward contact (strong outer bumps report `~seite`).
 
 <!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->

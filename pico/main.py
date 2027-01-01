@@ -12,7 +12,8 @@
 # Ausgabe (eine Zeile pro Messung):
 #   D,<ms>,<s1_dx>,<s1_dy>,<s1_dz>,<s1_betrag>, ... ,<kontakte>
 #   Werte in Mikrotesla (uT), als Abweichung vom Nullpunkt (Finger unbelastet).
-#   <kontakte> = Namen der Sensoren mit Kontakt, z. B. "L1 R1", sonst "-".
+#   <kontakte> = Namen der Sensoren mit Greifkontakt (z. B. "L1 R1"), Aussen-/Seitenkollision
+#                ("L1~seite"), Saettigung ("L1!SAETTIGUNG"), sonst "-".
 #   Kontakt wird an der schnellen Aenderung erkannt (kontakt.py), nicht am Abstand zum
 #   Nullpunkt; Kriechen des TPU nach dem Loslassen zaehlt deshalb nicht als Kontakt.
 # Zeilen mit "#" sind Hinweise, "K," ist die Kopfzeile.
@@ -27,8 +28,9 @@
 #   v  Firmware-Version melden: "# firmware <FIRMWARE>"
 #
 # Schnittstelle fuer andere Programme (z. B. pc/greifer_lesen.py): Zeilen "K,", "D,",
-# "#" wie oben, Befehle als einzelne Zeichen. FIRMWARE steigt, wenn sich daran etwas aendert.
-FIRMWARE = 2
+# "#" wie oben, Befehle als einzelne Zeichen. FIRMWARE steigt, wenn sich daran etwas aendert
+# (Firmware 3: Aussen-/Seitenkollision "<sensor>~seite" in <kontakte>).
+FIRMWARE = 3
 
 from machine import I2C, Pin
 import time, sys, select
@@ -263,6 +265,8 @@ def main():
             x, y, z, satt = w
             if erkenner[adr].neu(x, y, z, dt_s):     # absolutes Feld, unabhaengig vom Nullpunkt
                 kontakte.append(SENSOREN[adr])
+            elif erkenner[adr].seite:
+                kontakte.append(SENSOREN[adr] + "~seite")
             if not roh:
                 x -= null[adr][0]
                 y -= null[adr][1]

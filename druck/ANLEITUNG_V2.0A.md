@@ -2,7 +2,7 @@
 
 ![Technisches Maßblatt Lamelle V2.0-A](../zeichnungen/Massblatt_Lamelle_V2.0A.png)
 
-> **100 % Plug-and-Play-Upgrade für `Basis_V1.8.1_PLA`:** Ersetzt die bisherigen **4 schmalen Einzellamellen** (`V1.6-N`, je zwei nebeneinander pro Seite) durch **2 symmetrisch verjüngte, hochgradig robuste 1-Stück-TPU-Fin-Ray-Finger (`28,04 → 15,00 mm`)** – während **alle 4 `MLX90393` 3D-Magnetometer (`L1, L2, R1, R2`)**, die Verkabelung, die Pico-Firmware (`pico/kontakt.py`) und die Host-Software **unverändert** weiterlaufen.
+> **Mechanisches Drop-in-Upgrade für `Basis_V1.8.1_PLA`:** Ersetzt die bisherigen **4 schmalen Einzellamellen** (`V1.6-N`, je zwei nebeneinander pro Seite) durch **2 symmetrisch verjüngte, hochgradig robuste 1-Stück-TPU-Fin-Ray-Finger (`28,04 → 15,00 mm`)**. Alle 4 `MLX90393` 3D-Magnetometer (`L1, L2, R1, R2`), die Verkabelung und die Host-Software bleiben unverändert; nach dem Einkleben der Magnete wird einmalig die `DRUCKRICHTUNG` in `pico/kontakt.py` kalibriert (~5 Minuten, siehe Abschnitt 4).
 
 ---
 
@@ -68,8 +68,9 @@ Durch das Zusammenspiel aus **elastischer Parallelfeder-Torsion**, **freistehend
 
 ## 4. Montage & Umrüstung
 
-1. **Magnete gleich herum einkleben:** Je einen **`Ø 4 × 2 mm` N35-Neodym-Magneten** mit einem Tropfen Sekundenkleber bündig in die beiden seitlichen Taschen (`Ø 4,24 × 2,12 mm`) des Magnet-Doms kleben – **alle vier Magnete am Greifer gleich herum, markierte flache Seite nach außen** (`README.de.md`, Abschnitt 5.2 → sofort kompatibel zu `pico/kontakt.py`).
+1. **Polung vor dem Einkleben prüfen & Magnete einkleben:** Alle vier **`Ø 4 × 2 mm` N35-Neodym-Magnete** erst als Stapel gleich herum markieren und **vor dem Kleben** prüfen, dass alle vier Sensoren (`L1, L2, R1, R2`) dasselbe **`z`-Vorzeichen** im Pico-Ruhefeld bzw. in der Pol-Anzeige von `pc/monitor.sh` zeigen (siehe [`../README.de.md`](../README.de.md), Abschnitte 5.2–5.3). Danach je einen Magneten mit einem Tropfen Sekundenkleber bündig in die beiden seitlichen Taschen (`Ø 4,24 × 2,12 mm`) des Magnet-Doms kleben – alle vier gleich herum, markierte flache Seite nach außen.
 2. **Einsetzen & Verschrauben in `Basis_V1.8.1_PLA`:** Den Finger von oben mit seinem symmetrischen Fußschlitz über die beiden `2,0 mm` PLA-Mittelstege schieben und mit den **2 originalen Querschrauben** durch die `Ø 2,70 mm` Bohrungen sichern.
-3. **Handtest & Nullpunkt:** Einmal gegen die Greiffläche bis zum `1,90 mm`-Anschlag drücken (schnellt frei auf `0` zurück) und im Monitor (`pc/monitor.sh`) neu nullen (`n`).
+3. **Pflichtschritt – `DRUCKRICHTUNG` kalibrieren:** Nach jeder Umrüstung auf V2.0-A (und nach jedem Neukleben eines Magneten) einmalig in `pc/monitor.sh` eine kurze Aufnahme starten, jeden Finger mehrfach kräftig nach innen drücken, danach `.venv/bin/python pc/kontakt_vergleich.py <datei>.csv --richtung` ausführen, die ausgegebenen `DRUCKRICHTUNG`-Vektoren in `pico/kontakt.py` eintragen und mit `pc/pico_aufspielen.sh` auf den Pico spielen. *Warum nötig:* Der freistehende V2.0-A-Magnet-Dom dreht die Feldvektoren an `L2/R2` um ~17–26°, und ein versehentlich verkehrt herum geklebter Magnet kehrt das Vorzeichen komplett um – die einmalige Kalibrierung stellt eine saubere Erkennung auf jedem Aufbau sicher.
+4. **Hand-Gegenprobe & Nullpunkt:** Einmal gegen die Greiffläche bis zum `1,90 mm`-Anschlag drücken (muss frei auf `0` zurückschnellen), im Monitor (`pc/monitor.sh`) neu nullen (`n`) und von Hand gegenprüfen: **Innen-Druck** (Finger zusammendrücken) meldet sauber alle vier Kanäle (`L1 L2 R1 R2`); **Außen-Druck** von außen/seitlich erzeugt **keinen** falschen Innen-Kontakt (starke Außen-/Seitenauslenkung löst das getrennte Flag `~seite` aus).
 
 <!-- Touch-Sensing-Fin-Ray-Gripper  Copyright (C) 2026  Stefan Rohringer. SPDX-License-Identifier: CERN-OHL-S-2.0 (see LICENSE-HARDWARE) -->
